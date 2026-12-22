@@ -1,24 +1,40 @@
 import { type Board, CELL_COUNT, type CellValue, DIGITS } from './board.ts'
-import { createRng, shuffle } from './rng.ts'
+import { type Difficulty, rateDifficulty } from './difficulty.ts'
+import { createRng, type Rng, shuffle } from './rng.ts'
 import { countSolutions, solve } from './solver.ts'
 
-export interface Puzzle {
-  seed: number
+export interface CarvedPuzzle {
   puzzle: Board
   solution: Board
 }
 
-interface GeneratorOptions {
-  /** Stop removing clues here. Puzzles may keep more when every clue is needed. */
-  minClues: number
+export interface Puzzle extends CarvedPuzzle {
+  seed: number
+  difficulty: Difficulty
 }
+
+/**
+ * Clue counts do not define difficulty. They only make it likely that a random
+ * puzzle needs the techniques we are looking for.
+ */
+const MIN_CLUES: Record<Difficulty, number> = { easy: 46, medium: 28, hard: 24 }
 
 const EMPTY: Board = Array.from({ length: CELL_COUNT }, () => 0 as const)
 
-/** Builds a puzzle with exactly one solution. The same seed and options give the same puzzle. */
-export function generatePuzzle(seed: number, { minClues }: GeneratorOptions): Puzzle {
+/** Tries random puzzles until one has the difficulty. The same arguments give the same puzzle. */
+export function generatePuzzle(seed: number, difficulty: Difficulty): Puzzle {
   const rng = createRng(seed)
+  for (;;) {
+    const carved = carvePuzzle(rng, MIN_CLUES[difficulty])
+    if (rateDifficulty(carved.puzzle) === difficulty) return { seed, difficulty, ...carved }
+  }
+}
 
+/**
+ * Fills a board and removes clues while the solution stays unique. Stops at
+ * `minClues`, or earlier when every remaining clue is needed.
+ */
+export function carvePuzzle(rng: Rng, minClues: number): CarvedPuzzle {
   const solution = solve(EMPTY, () => shuffle(DIGITS, rng))
   if (!solution) throw new Error('An empty board always has a solution')
 
@@ -37,5 +53,5 @@ export function generatePuzzle(seed: number, { minClues }: GeneratorOptions): Pu
     }
   }
 
-  return { seed, puzzle, solution }
+  return { puzzle, solution }
 }

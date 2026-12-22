@@ -1,8 +1,11 @@
 import * as fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { type Board, boxOf, columnOf, DIGITS, formatBoard, rowOf } from './board.ts'
-import { generatePuzzle } from './generator.ts'
-import { countSolutions } from './solver.ts'
+import type { Difficulty } from './difficulty.ts'
+import { carvePuzzle, generatePuzzle } from './generator.ts'
+import { createRng } from './rng.ts'
+import { countSolutions, solve } from './solver.ts'
+import { candidatesOf, findStep } from './techniques.ts'
 
 const clueCount = (board: Board) => board.filter((value) => value !== 0).length
 
@@ -41,12 +44,12 @@ function bruteForce(board: Board): string[] {
 const seeds = fc.integer()
 const clueTargets = fc.integer({ min: 28, max: 60 })
 
-describe('generatePuzzle', () => {
+describe('carvePuzzle', () => {
   // The brute-force check is slow by design, so allow for slow CI machines.
   test('every puzzle has exactly one solution: the one it returns', async () => {
     await fc.assert(
       fc.property(seeds, clueTargets, (seed, minClues) => {
-        const { puzzle, solution } = generatePuzzle(seed, { minClues })
+        const { puzzle, solution } = carvePuzzle(createRng(seed), minClues)
 
         expect(bruteForce(puzzle)).toEqual([formatBoard(solution)])
       }),
@@ -56,14 +59,16 @@ describe('generatePuzzle', () => {
   test('the same seed gives the same puzzle', async () => {
     await fc.assert(
       fc.property(seeds, clueTargets, (seed, minClues) => {
-        expect(generatePuzzle(seed, { minClues })).toEqual(generatePuzzle(seed, { minClues }))
+        expect(carvePuzzle(createRng(seed), minClues)).toEqual(
+          carvePuzzle(createRng(seed), minClues),
+        )
       }),
     )
   })
 
   test('different seeds give different puzzles', () => {
     const puzzles = Array.from({ length: 50 }, (_, seed) =>
-      formatBoard(generatePuzzle(seed, { minClues: 36 }).puzzle),
+      formatBoard(carvePuzzle(createRng(seed), 36).puzzle),
     )
 
     expect(new Set(puzzles).size).toBe(50)
@@ -72,7 +77,7 @@ describe('generatePuzzle', () => {
   test('never goes below the requested number of clues', async () => {
     await fc.assert(
       fc.property(seeds, clueTargets, (seed, minClues) => {
-        expect(clueCount(generatePuzzle(seed, { minClues }).puzzle)).toBeGreaterThanOrEqual(
+        expect(clueCount(carvePuzzle(createRng(seed), minClues).puzzle)).toBeGreaterThanOrEqual(
           minClues,
         )
       }),
@@ -80,7 +85,7 @@ describe('generatePuzzle', () => {
   })
 
   test('without a clue target, every remaining clue is necessary', () => {
-    const { puzzle } = generatePuzzle(1, { minClues: 0 })
+    const { puzzle } = carvePuzzle(createRng(1), 0)
 
     expect(countSolutions(puzzle)).toBe(1)
     for (const [cell, value] of puzzle.entries()) {
@@ -88,5 +93,49 @@ describe('generatePuzzle', () => {
       const withoutClue = puzzle.map((other, i) => (i === cell ? 0 : other))
       expect(countSolutions(withoutClue)).toBe(2)
     }
+  })
+})
+
+describe('generatePuzzle', () => {
+  /** Plays only naked and hidden singles. */
+  function solvableWithSingles(board: Board): boolean {
+    const cells = [...board]
+    for (;;) {
+      const placement = findStep(candidatesOf(cells))?.placement
+      if (!placement) return !cells.includes(0)
+      cells[placement.cell] = placement.digit
+    }
+  }
+
+  test.each<[Difficulty, boolean]>([
+    ['easy', true],
+    ['medium', false],
+    ['hard', false],
+  ])(
+    '%s puzzles have one solution; solvable with singles alone: %s',
+    async (difficulty, singlesSuffice) => {
+      await fc.assert(
+        fc.property(seeds, (seed) => {
+          const { puzzle, solution } = generatePuzzle(seed, difficulty)
+
+          expect(solve(puzzle)).toEqual(solution)
+          expect(countSolutions(puzzle)).toBe(1)
+          expect(solvableWithSingles(puzzle)).toBe(singlesSuffice)
+        }),
+        // Hard puzzles take many attempts. Every run draws new seeds, so coverage still grows.
+        { numRuns: difficulty === 'hard' ? 5 : 25 },
+      )
+    },
+    30_000,
+  )
+
+  // Daily puzzles and saved games depend on these. If this test fails, the change
+  // would give players a different puzzle for the same seed.
+  test.each<[Difficulty, string]>([
+    ['easy', '.57.9.234....6.518.814...79526....878..2.1.56.7.5....22438.976576..25.41..5..7.23'],
+    ['medium', '...9.....9..85..2.......6....9..5.3.1.2....5...36..917.9..3.7.223.1.7....6.2.4...'],
+    ['hard', '..7....5.3....1..66.94.8.....5...2..4.8..3.1.....92.6.........3......12.7..2.98..'],
+  ])('seed 2026 always gives the same %s puzzle', (difficulty, expected) => {
+    expect(formatBoard(generatePuzzle(2026, difficulty).puzzle)).toBe(expected)
   })
 })

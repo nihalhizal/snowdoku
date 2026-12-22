@@ -1,8 +1,9 @@
 import * as fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { formatBoard, parseBoard } from './board.ts'
-import { generatePuzzle } from './generator.ts'
+import { carvePuzzle } from './generator.ts'
 import { solveWithTechniques } from './humanSolver.ts'
+import { createRng } from './rng.ts'
 
 // Puzzle and solution published on Wikipedia, "Sudoku".
 const PUZZLE = parseBoard(
@@ -32,7 +33,7 @@ describe('solveWithTechniques', () => {
   test('never places a wrong digit or rules out the right one', async () => {
     await fc.assert(
       fc.property(fc.integer(), (seed) => {
-        const { puzzle, solution } = generatePuzzle(seed, { minClues: 0 })
+        const { puzzle, solution } = carvePuzzle(createRng(seed), 0)
 
         for (const { placement, eliminations } of solveWithTechniques(puzzle).steps) {
           if (placement) expect(solution[placement.cell]).toBe(placement.digit)
