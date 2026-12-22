@@ -10,7 +10,7 @@ import { popDigit } from '../ui/popDigit.ts'
 /** Runs the scene in `host` and keeps it up to date with the game. Returns a stop function. */
 export function connectScene(host: HTMLElement, store: GameStore): () => void {
   const scene = createScene(host, {
-    onHit: popDigit,
+    popDigit,
     onWoken: () => {
       store.getState().dispatch({ type: 'notify', notice: { kind: 'snowmanWoken' } })
     },

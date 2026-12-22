@@ -23,7 +23,8 @@ const PUZZLE: Puzzle = {
 let host: HTMLElement
 let scene: Scene
 let game: GameState
-const onHit = vi.fn()
+const popDigit = vi.fn<(cell: number, delay: number) => void>()
+const poppedCells = () => popDigit.mock.calls.map(([cell]) => cell)
 
 /** Plays the action like the app does, then lets the scene run. */
 function act(action: Action, ms = 0) {
@@ -61,9 +62,9 @@ const outlines = () =>
 const center = (cell: number) => [cellCenter(cell).x, cellCenter(cell).y]
 
 function open(calm = false) {
-  onHit.mockClear()
+  popDigit.mockClear()
   host = document.createElement('div')
-  scene = createScene(host, { onHit, onWoken: () => {} })
+  scene = createScene(host, { popDigit, onWoken: () => {} })
   scene.setCalm(calm)
   game = createGame(PUZZLE)
   for (const event of eventsBetween(null, game)) scene.handle(event)
@@ -86,7 +87,7 @@ describe('a clashing mistake', () => {
     run(700)
     expect(balls()).toBe(0)
     expect(outlines()).toEqual([center(0)])
-    expect(onHit.mock.calls).toEqual([[0]])
+    expect(poppedCells()).toEqual([0])
     expect(covers()).toBe(1)
   })
 
@@ -96,7 +97,7 @@ describe('a clashing mistake', () => {
     enter(3, 1500)
 
     expect(covers()).toBe(2)
-    expect(onHit.mock.calls.flat().sort()).toEqual([0, 1])
+    expect(poppedCells().sort()).toEqual([0, 1])
   })
 })
 
@@ -152,12 +153,12 @@ describe('correcting', () => {
       undo()
       expect(balls()).toBe(0)
       expect(outlines()).toEqual([])
-      const hits = onHit.mock.calls.length
+      const hits = popDigit.mock.calls.length
 
       run(5000)
       expect(covers()).toBe(0)
       expect(balls()).toBe(0)
-      expect(onHit).toHaveBeenCalledTimes(hits)
+      expect(popDigit).toHaveBeenCalledTimes(hits)
     },
   )
 
@@ -182,7 +183,7 @@ test('one mistake replaced by another keeps the snow and throws again', () => {
 
   expect(covers()).toBe(1)
   expect(outlines()).toEqual([center(1)])
-  expect(onHit.mock.calls).toEqual([[0], [1]])
+  expect(poppedCells()).toEqual([0, 1])
 })
 
 test('the outline follows when the clash moves to another cell', () => {
@@ -223,7 +224,7 @@ test('a restored game shows its mistakes without replaying them', () => {
   expect(covers()).toBe(1)
   expect(outlines()).toEqual([center(0)])
   run(2000)
-  expect(onHit).not.toHaveBeenCalled()
+  expect(popDigit).not.toHaveBeenCalled()
 })
 
 describe('when calm', () => {

@@ -64,7 +64,7 @@ src/
 ```
 
 - Dependencies point `ui -> game -> engine`. ESLint enforces the layer boundaries in `eslint.config.js`.
-- `scene` never changes the game. It listens to typed events from `game`: `mistake`, `corrected`, `boxCompleted`, `solved`, `idle`.
+- `scene` never changes the game. It listens to typed events from `game`, listed in `src/game/events.ts`.
 - The director turns events into character behavior. Each character is a typed state machine. Plow jobs wait in a queue.
 - Animation frames never trigger a React render; characters update through refs.
 - The clock is injectable, so tests advance time by hand.

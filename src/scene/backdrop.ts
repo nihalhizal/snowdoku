@@ -2,6 +2,7 @@ import { createRng, type Rng } from '../engine/rng.ts'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../layout/stage.ts'
 import type { Clock } from './clock.ts'
 import { lerp } from './math.ts'
+import type { Rewards } from './rewards.ts'
 import { draw, part, svgElement } from './svg.ts'
 
 /** The seed of the approved mountains and trees. */
@@ -11,8 +12,8 @@ const PINES = [
   1980, 2240, 2500,
 ]
 
-/** Mountains, trees and the cabin behind the board. Only the smoke moves. */
-export function createBackdrop(clock: Clock) {
+/** Mountains, trees and the cabin behind the board. Only the smoke and the window lights change. */
+export function createBackdrop(clock: Clock, rewards: Rewards) {
   const element = svgElement('svg', {
     class: 'scene-drawing scene-back',
     viewBox: `0 0 ${String(STAGE_WIDTH)} ${String(STAGE_HEIGHT)}`,
@@ -23,9 +24,12 @@ export function createBackdrop(clock: Clock) {
   const clouds = [0, 1, 2, 3].map(() => svgElement('circle', { fill: '#c9c6f7' }))
   smoke.append(...clouds)
 
+  const lights = [...element.querySelectorAll<SVGElement>('.cabin-light')]
+
   return {
     element,
     draw() {
+      for (const light of lights) draw(light, 'opacity', rewards.lights().toFixed(2))
       clouds.forEach((cloud, index) => {
         const t = clock.calm ? (index + 1) / 5 : (clock.now / 5200 + index / 4) % 1
         draw(cloud, 'cx', (277 + Math.sin(t * 5) * 12 + t * 26).toFixed(1))
@@ -112,7 +116,7 @@ function cabinWindow(x: number, y: number, w: number, h: number, lit = false) {
     <rect x="${n(x)}" y="${n(y + h * 0.55)}" width="${n(w)}" height="${n(h * 0.45)}" rx="5" fill="#ffab55"/>`
   return `
     <rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="5" fill="#3b2c55"/>
-    ${lit ? light : ''}
+    ${lit ? light : `<g class="cabin-light">${light}</g>`}
     <path d="M${n(x + w / 2)} ${n(y)}v${n(h)}M${n(x)} ${n(y + h / 2)}h${n(w)}" stroke="#51304a" stroke-width="5"/>
     <rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="5" fill="none" stroke="#51304a" stroke-width="6"/>
     <path fill="#f3f0ff" d="M${n(x - 7)} ${n(y + h + 3)}q4-12 ${n(w * 0.3)}-9t${n(w * 0.4)} 0t${n(w * 0.3 + 14)} 9z"/>`

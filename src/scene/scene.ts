@@ -5,9 +5,11 @@ import { createBackdrop } from './backdrop.ts'
 import { createClock } from './clock.ts'
 import { createCovers } from './covers.ts'
 import { createDirector } from './director.ts'
+import { createFriendView } from './friendView.ts'
 import { createParticles, type Puff } from './particles.ts'
 import { createPlow } from './plow.ts'
 import { createPlowView } from './plowView.ts'
+import { createRewards } from './rewards.ts'
 import { createLauncher } from './snowball.ts'
 import { createSnowfall } from './snowfall.ts'
 import { createSnowfield } from './snowfield.ts'
@@ -16,8 +18,8 @@ import { createSnowmanView } from './snowmanView.ts'
 import { draw, svgElement } from './svg.ts'
 
 interface Options {
-  /** A snowball hit the digit in this cell. Not called when calm. */
-  onHit: (cell: number) => void
+  /** Makes a digit jump out for a moment, after `delay` milliseconds. Not called when calm. */
+  popDigit: (cell: number, delay: number) => void
   /** The player woke the snowman by touching him. */
   onWoken: () => void
 }
@@ -35,11 +37,12 @@ export interface Scene {
 }
 
 /** Draws the scene into `host`. It listens to the game but never changes it, and does not start by itself. */
-export function createScene(host: HTMLElement, { onHit, onWoken }: Options): Scene {
+export function createScene(host: HTMLElement, { popDigit, onWoken }: Options): Scene {
   const clock = createClock()
   const { ledge, ground } = createSnow()
 
-  const backdrop = createBackdrop(clock)
+  const rewards = createRewards(clock)
+  const backdrop = createBackdrop(clock, rewards)
   const snowfall = createSnowfall(clock)
   const front = svgElement('svg', {
     class: 'scene-drawing scene-front',
@@ -64,7 +67,8 @@ export function createScene(host: HTMLElement, { onHit, onWoken }: Options): Sce
 
   const snowman = createSnowman(clock)
   const plow = createPlow({ clock, snow: ground, puff })
-  const snowmanView = createSnowmanView(snowman, clock, onWoken)
+  const snowmanView = createSnowmanView(snowman, rewards, clock, onWoken)
+  const friendView = createFriendView(rewards, snowman.x + 118)
   const plowView = createPlowView(plow, clock)
 
   const director = createDirector({
@@ -72,9 +76,10 @@ export function createScene(host: HTMLElement, { onHit, onWoken }: Options): Sce
     plow,
     covers: createCovers(covers, clock, puff),
     launch: createLauncher(flying, clock, puff),
+    rewards,
     marks,
-    onHit: (cell) => {
-      if (!clock.calm) onHit(cell)
+    popDigit: (cell, delay = 0) => {
+      if (!clock.calm) popDigit(cell, delay)
     },
   })
 
@@ -85,6 +90,7 @@ export function createScene(host: HTMLElement, { onHit, onWoken }: Options): Sce
     groundEdge,
     groundSnow,
     snowmanView.element,
+    friendView.element,
     plowView.element,
     flying,
     loose,
@@ -96,6 +102,7 @@ export function createScene(host: HTMLElement, { onHit, onWoken }: Options): Sce
     draw(groundSnow, 'd', ground.outline(FLOOR))
     backdrop.draw()
     snowmanView.draw()
+    friendView.draw()
     plowView.draw()
   }
   drawAll()

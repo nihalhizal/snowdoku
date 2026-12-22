@@ -1,9 +1,11 @@
+import { CELL_COUNT } from '../engine/board.ts'
 import type { GameEvent } from '../game/events.ts'
 import type { Mistake } from '../game/selectors.ts'
-import { cellCenter } from '../layout/stage.ts'
+import { BOARD_TOP, cellCenter } from '../layout/stage.ts'
 import type { Cover, Covers } from './covers.ts'
 import type { Plow, PlowJob } from './plow.ts'
 import type { Launch } from './snowball.ts'
+import type { Rewards } from './rewards.ts'
 import type { Snowman } from './snowman.ts'
 import { draw, svgElement } from './svg.ts'
 
@@ -12,9 +14,11 @@ interface Options {
   plow: Plow
   covers: Covers
   launch: Launch
+  rewards: Rewards
   /** Where the outlines of clashing digits are drawn. */
   marks: SVGGElement
-  onHit: (cell: number) => void
+  /** Makes a digit jump out for a moment, after `delay` milliseconds. */
+  popDigit: (cell: number, delay?: number) => void
 }
 
 /** What the scene shows for one mistake that is still on the board. */
@@ -29,12 +33,24 @@ interface Trouble {
 }
 
 /** Turns game events into what the characters do. */
-export function createDirector({ snowman, plow, covers, launch, marks, onHit }: Options) {
+export function createDirector({
+  snowman,
+  plow,
+  covers,
+  launch,
+  rewards,
+  marks,
+  popDigit,
+}: Options) {
   const troubles = new Map<number, Trouble>()
   /** Corrected cells that the plow has not left for yet. */
   const waiting = new Map<number, { cover: Cover; job: PlowJob }>()
+  let shownBoxes = 0
 
-  function start(mistakes: ReadonlyMap<number, Mistake>) {
+  function start(mistakes: ReadonlyMap<number, Mistake>, boxes: number) {
+    shownBoxes = boxes
+    rewards.show(boxes, { settled: true })
+    snowman.beHappy(boxes === 9 ? Infinity : 0)
     for (const trouble of troubles.values()) dismiss(trouble)
     troubles.clear()
     waiting.clear()
@@ -99,7 +115,7 @@ export function createDirector({ snowman, plow, covers, launch, marks, onHit }: 
       trouble.cancelThrow = launch(hand, target, () => {
         trouble.shown = true
         outline(trouble)
-        if (trouble.clash !== null) onHit(trouble.clash)
+        if (trouble.clash !== null) popDigit(trouble.clash)
       })
     })
   }
@@ -127,11 +143,29 @@ export function createDirector({ snowman, plow, covers, launch, marks, onHit }: 
     plow.enqueue(job)
   }
 
+  function reward(boxes: number) {
+    const earned = boxes > shownBoxes
+    shownBoxes = boxes
+    rewards.show(boxes)
+    if (!earned) return
+    if (boxes < 9) {
+      snowman.beHappy(1800)
+      snowman.jumpForJoy(2, 28, 520)
+      return
+    }
+    snowman.beHappy(Infinity)
+    snowman.jumpForJoy(4, 30, 1500)
+    for (let cell = 0; cell < CELL_COUNT; cell++) {
+      const { x, y } = cellCenter(cell)
+      popDigit(cell, Math.hypot(x - snowman.x, y - BOARD_TOP) * 0.8)
+    }
+  }
+
   return {
     handle: (event: GameEvent) => {
       switch (event.type) {
         case 'gameStarted':
-          start(event.mistakes)
+          start(event.mistakes, event.boxes)
           break
         case 'mistake':
           mistake(event.cell, event.mistake)
@@ -145,6 +179,22 @@ export function createDirector({ snowman, plow, covers, launch, marks, onHit }: 
         }
         case 'corrected':
           corrected(event.cell)
+          break
+        case 'boxesChanged':
+          reward(event.boxes)
+          break
+        case 'lineCompleted':
+          // Solving the puzzle already sends a wave over the whole board.
+          if (shownBoxes === 9) break
+          event.cells.forEach((cell, index) => {
+            popDigit(cell, index * 32)
+          })
+          break
+        case 'hinted': {
+          const middle = event.cells[Math.floor(event.cells.length / 2)]
+          if (middle !== undefined) snowman.lookAt(cellCenter(middle))
+          snowman.point()
+        }
       }
     },
   }

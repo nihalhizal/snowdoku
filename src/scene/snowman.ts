@@ -41,6 +41,11 @@ export interface Snowman {
    */
   throwAt: (target: Point, release: (hand: Point) => void) => () => void
   shakeHead: () => void
+  /** Smiles for this long. Zero ends it. */
+  beHappy: (ms: number) => void
+  jumpForJoy: (jumps: number, height: number, duration: number) => void
+  /** Raises an arm, to say that he is looking at something. */
+  point: () => void
   setMayDoze: (mayDoze: boolean) => void
   advance: (ms: number) => void
   pose: () => SnowmanPose
@@ -184,10 +189,26 @@ export function createSnowman(clock: Clock): Snowman {
         shake = (start + Math.sin(p * Math.PI * 4) * 7) * (1 - p)
       })
     },
+    beHappy(ms) {
+      happyUntil = clock.now + ms
+    },
+    jumpForJoy(jumps, height, duration) {
+      wake()
+      sadUntil = 0
+      hopAlong(duration, (p) => Math.abs(Math.sin(p * Math.PI * jumps)) * height * (1 - p / 2))
+    },
+    point() {
+      const start = { arm, lean }
+      cancelArm()
+      cancelArm = clock.tween(520, (p) => {
+        arm = start.arm * (1 - p) - arch(p) * 60
+        lean = start.lean * (1 - p)
+      })
+    },
     poke() {
       const wasAsleep = doze > 0.5
       wake()
-      happyUntil = clock.now + 1100
+      happyUntil = Math.max(happyUntil, clock.now + 1100)
       hopAlong(
         520,
         (p) => Math.abs(Math.sin(p * Math.PI * 2)) * 18,
