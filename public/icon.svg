@@ -2,7 +2,9 @@
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d1440"/><stop offset=".55" stop-color="#29307c"/><stop offset="1" stop-color="#6a62b8"/></linearGradient>
     <radialGradient id="ball" cx=".34" cy=".3" r=".85"><stop stop-color="#fffaf4"/><stop offset=".55" stop-color="#eceeff"/><stop offset="1" stop-color="#9aa5ec"/></radialGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="96"/></clipPath>
   </defs>
+  <g clip-path="url(#tile)">
   <path fill="url(#sky)" d="M0 0h512v512H0z"/>
   <path fill="#fff" d="M92 110a7 7 0 1 0 .1 0zM420 92a9 9 0 1 0 .1 0zM66 260a8 8 0 1 0 .1 0zM446 250a6 6 0 1 0 .1 0z"/>
   <g transform="translate(256 270) scale(2.8)">
@@ -18,5 +20,6 @@
     <path d="M-46-13Q0-32 46-13L44-27Q0-46-44-27z" fill="#fff1cf"/>
     <circle cy="-62" r="12" fill="#fff1cf"/>
     <path d="M-42 34Q0 52 42 34L45 48Q0 68-45 48z" fill="#17a398"/>
+  </g>
   </g>
 </svg>
