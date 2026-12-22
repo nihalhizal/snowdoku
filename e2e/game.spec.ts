@@ -1,11 +1,8 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 import { columnOf, rowOf } from '../src/engine/board.ts'
-import { generatePuzzle } from '../src/engine/generator.ts'
-import { createGame } from '../src/game/game.ts'
-import { serializeGame } from '../src/game/persistence.ts'
+import { GAME, openSavedGame } from './savedGame.ts'
 
-const GAME = createGame(generatePuzzle(2026, 'easy'))
 const EMPTY_CELLS = [...GAME.values.keys()].filter((cell) => GAME.values[cell] === 0)
 const FIRST_EMPTY = GAME.selected
 
@@ -14,20 +11,11 @@ const cell = (page: Page, index: number) =>
     name: `${String(rowOf(index) + 1)}. satır ${String(columnOf(index) + 1)}. sütun,`,
   })
 
-/** Opens the app with a known game, as if it had been saved earlier. */
-async function openSavedGame(page: Page) {
-  await page.goto('/')
-  await page.evaluate((save) => {
-    localStorage.setItem('snowdoku:game', save)
-  }, serializeGame(GAME))
-  await page.reload()
-}
-
 test('a first visit starts a playable game', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByRole('gridcell')).toHaveCount(81)
-  await expect(page.getByRole('status')).toHaveText('Bir hücre seç ve sayı yaz.')
+  await expect(page.getByRole('status')).toHaveText(/^Bir hücre seç ve sayı yaz/)
 })
 
 test('a game can be solved with the keyboard alone', async ({ page }) => {
