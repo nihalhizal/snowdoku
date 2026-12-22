@@ -3,13 +3,14 @@ import { at } from '../engine/at.ts'
 import { digitsIn } from '../engine/bits.ts'
 import { columnOf, PEERS, rowOf } from '../engine/board.ts'
 import type { GameState } from '../game/game.ts'
+import { hintedCells } from '../game/hint.ts'
 import { isClue, mistakesOf } from '../game/selectors.ts'
 import { tr } from '../i18n/tr.ts'
 import { cellId } from './focusCell.ts'
 import { useGame } from './useGame.ts'
 
 export function Cell({ cell }: { cell: number }) {
-  const { value, notes, clue, highlight, mistake } = useGame(
+  const { value, notes, clue, highlight, mistake, hinted } = useGame(
     useShallow(({ game }) => viewOf(game, cell)),
   )
   const dispatch = useGame((state) => state.dispatch)
@@ -34,8 +35,10 @@ export function Cell({ cell }: { cell: number }) {
         notes: digits,
         clue,
         mistake,
+        hinted,
       })}
       data-highlight={highlight}
+      data-hinted={hinted || undefined}
       onPointerDown={select}
       onFocus={select}
     >
@@ -59,6 +62,7 @@ function viewOf(game: GameState, cell: number) {
     clue: isClue(game, cell),
     highlight: highlightOf(game, cell),
     mistake: mistakesOf(game).has(cell),
+    hinted: hintedCells(game.hint).includes(cell),
   }
 }
 

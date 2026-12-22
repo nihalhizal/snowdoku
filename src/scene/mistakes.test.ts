@@ -207,7 +207,7 @@ test('a new game clears everything at once, and the plow drives home', () => {
   expect(plowY()).toBeLessThan(1250)
   const before = plowY()
 
-  scene.handle({ type: 'gameStarted', mistakes: new Map() })
+  scene.handle({ type: 'gameStarted', mistakes: new Map(), boxes: 0 })
   expect([covers(), balls(), outlines().length]).toEqual([0, 0, 0])
   run(16)
   expect(Math.abs(plowY() - before)).toBeLessThan(40)

@@ -199,7 +199,7 @@ describe('progress', () => {
     const game = play(start, enter(4), select(10), enter(7), select(11), enter(2), select(18))
 
     expect(game.notice).toBeNull()
-    expect(play(game, enter(1)).notice).toEqual({ kind: 'boxCompleted' })
+    expect(play(game, enter(1)).notice).toEqual({ kind: 'boxCompleted', boxes: 1 })
   })
 
   test('the last right digit solves the puzzle and locks the board', () => {

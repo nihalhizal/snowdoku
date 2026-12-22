@@ -2,11 +2,15 @@ import { at } from '../engine/at.ts'
 import { bitOf } from '../engine/bits.ts'
 import { type Board, columnOf, type Digit, PEERS, rowOf } from '../engine/board.ts'
 import type { Puzzle } from '../engine/generator.ts'
+import { currentStep, type Hint, nextHint } from './hint.ts'
 import { completedBoxes, isClue, isSolved, type Mistake, mistakesOf } from './selectors.ts'
 
 /** Something to tell the player, as data. The UI turns it into text. */
 export type Notice =
   | Mistake
+  /** `boxes` is the number of boxes completed so far. */
+  | { kind: 'boxCompleted'; boxes: number }
+  | { kind: 'hint'; hint: Hint }
   | {
       kind:
         | 'welcome'
@@ -16,7 +20,8 @@ export type Notice =
         | 'corrected'
         | 'mistakeErased'
         | 'snowmanWoken'
-        | 'boxCompleted'
+        | 'mistakesFirst'
+        | 'noHint'
         | 'solved'
     }
 
@@ -35,6 +40,7 @@ export interface GameState extends Snapshot {
   past: readonly Snapshot[]
   future: readonly Snapshot[]
   notice: Notice | null
+  hint: Hint | null
 }
 
 export type Action =
@@ -44,6 +50,7 @@ export type Action =
   | { type: 'erase' }
   | { type: 'toggleNoteMode' }
   | { type: 'notify'; notice: Notice }
+  | { type: 'hint' }
   | { type: 'undo' }
   | { type: 'redo' }
 
@@ -59,6 +66,7 @@ export function createGame(puzzle: Puzzle, notice: Notice = { kind: 'newGame' })
     past: [],
     future: [],
     notice,
+    hint: null,
   }
 }
 
@@ -84,10 +92,12 @@ export function reduce(game: GameState, action: Action): GameState {
 const select = (game: GameState, cell: number): GameState =>
   cell === game.selected ? game : { ...game, selected: cell }
 
-type Edit = Extract<Action, { type: 'enter' | 'erase' | 'undo' | 'redo' }>
+type Edit = Extract<Action, { type: 'enter' | 'erase' | 'hint' | 'undo' | 'redo' }>
 
 function edit(game: GameState, action: Edit): GameState {
   switch (action.type) {
+    case 'hint':
+      return showHint(game)
     case 'undo': {
       const previous = game.past.at(-1)
       if (!previous) return game
@@ -107,6 +117,23 @@ function edit(game: GameState, action: Edit): GameState {
       if (action.type === 'erase') return erase(game)
       return game.noteMode ? toggleNote(game, action.digit) : enter(game, action.digit)
     }
+  }
+}
+
+function showHint(game: GameState): GameState {
+  const [mistaken] = mistakesOf(game).keys()
+  if (mistaken !== undefined) {
+    return { ...game, selected: mistaken, notice: { kind: 'mistakesFirst' } }
+  }
+  const hint = nextHint(game.hint, game.values)
+  if (!hint) return { ...game, notice: { kind: 'noHint' } }
+
+  const { placement } = currentStep(hint)
+  return {
+    ...game,
+    hint,
+    selected: hint.explained && placement ? placement.cell : game.selected,
+    notice: { kind: 'hint', hint },
   }
 }
 
@@ -150,8 +177,10 @@ function restore(
   { values, notes }: Snapshot,
   history: Pick<GameState, 'past' | 'future'>,
 ): GameState {
-  const next = { ...game, values, notes, ...history }
-  return { ...next, notice: noticeFor(game, next) }
+  // Notes are part of following a hint, so only a changed digit ends it.
+  const hint = values === game.values ? game.hint : null
+  const next = { ...game, values, notes, hint, ...history }
+  return { ...next, notice: noticeFor(game, next) ?? (hint && game.notice) }
 }
 
 const snapshotOf = ({ values, notes }: GameState): Snapshot => ({ values, notes })
@@ -171,7 +200,8 @@ function noticeFor(before: GameState, after: GameState): Notice | null {
   for (const [cell, mistake] of current) {
     if (before.values[cell] !== mistake.digit) return mistake
   }
-  if (completedBoxes(after) > completedBoxes(before)) return { kind: 'boxCompleted' }
+  const boxes = completedBoxes(after)
+  if (boxes > completedBoxes(before)) return { kind: 'boxCompleted', boxes }
   for (const cell of old.keys()) {
     if (!current.has(cell)) {
       return { kind: after.values[cell] === 0 ? 'mistakeErased' : 'corrected' }

@@ -22,7 +22,9 @@ const at = (cell: number): Action => ({ type: 'select', cell })
 const conflict = { kind: 'conflict', digit: 5, cell: 0, unit: 'row' } as const
 
 test('a new game reports only that it started', () => {
-  expect(eventsBetween(null, start)).toEqual([{ type: 'gameStarted', mistakes: new Map() }])
+  expect(eventsBetween(null, start)).toEqual([
+    { type: 'gameStarted', mistakes: new Map(), boxes: 0 },
+  ])
   expect(eventsBetween(start, createGame({ ...PUZZLE }))).toMatchObject([{ type: 'gameStarted' }])
 })
 
@@ -30,7 +32,7 @@ test('a restored game brings its mistakes along', () => {
   const restored = play(start, { type: 'enter', digit: 5 })
 
   expect(eventsBetween(null, restored)).toEqual([
-    { type: 'gameStarted', mistakes: new Map([[2, conflict]]) },
+    { type: 'gameStarted', mistakes: new Map([[2, conflict]]), boxes: 0 },
   ])
 })
 
@@ -68,4 +70,40 @@ test('reports when a mistake no longer clashes because the other digit left', ()
 
   const [event] = eventsBetween(both, alone)
   expect(event).toMatchObject({ type: 'mistakeChanged', cell: 3 })
+})
+
+/** Fills the cells with their right digits. */
+const fill = (game: GameState, cells: number[]) =>
+  play(
+    game,
+    ...cells.flatMap((cell): Action[] => {
+      const digit = PUZZLE.solution[cell]
+      return digit ? [at(cell), { type: 'enter', digit }] : []
+    }),
+  )
+
+test('completing and reopening a box reports the new count', () => {
+  const almost = fill(start, [2, 10, 11])
+  const done = fill(almost, [15, 18])
+
+  // Box 1 is cells 0-2, 9-11 and 18-20.
+  expect(eventsBetween(almost, done)).toEqual([{ type: 'boxesChanged', boxes: 1 }])
+  expect(eventsBetween(done, play(done, { type: 'undo' }))).toEqual([
+    { type: 'boxesChanged', boxes: 0 },
+  ])
+})
+
+test('completing a line reports its cells', () => {
+  const almost = fill(start, [2, 3, 5, 6, 7])
+
+  expect(eventsBetween(almost, fill(almost, [8]))).toEqual([
+    { type: 'lineCompleted', cells: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+  ])
+})
+
+test('a hint reports where to look, but not its explanation', () => {
+  const pointed = play(start, { type: 'hint' })
+
+  expect(eventsBetween(start, pointed)).toMatchObject([{ type: 'hinted' }])
+  expect(eventsBetween(pointed, play(pointed, { type: 'hint' }))).toEqual([])
 })

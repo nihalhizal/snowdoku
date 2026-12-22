@@ -19,6 +19,7 @@ export type Mistake =
 type Mistakes = ReadonlyMap<number, Mistake>
 
 const BOXES = UNITS.filter((unit) => unit.kind === 'box')
+const LINES = UNITS.filter((unit) => unit.kind !== 'box')
 
 export const isClue = (game: GameState, cell: number) => game.puzzle.puzzle[cell] !== 0
 
@@ -26,8 +27,12 @@ const isRight = (game: GameState, cell: number) => game.values[cell] === game.pu
 
 export const isSolved = (game: GameState) => game.values.every((_, cell) => isRight(game, cell))
 
+const isComplete = (game: GameState, unit: Unit) => unit.cells.every((cell) => isRight(game, cell))
+
 export const completedBoxes = (game: GameState) =>
-  BOXES.filter((box) => box.cells.every((cell) => isRight(game, cell))).length
+  BOXES.filter((box) => isComplete(game, box)).length
+
+export const completedLines = (game: GameState) => LINES.filter((line) => isComplete(game, line))
 
 export const notesAt = (game: GameState, cell: number) => digitsIn(at(game.notes, cell))
 

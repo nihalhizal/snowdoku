@@ -55,8 +55,14 @@ export function Controls() {
       >
         {tr.redo}
       </button>
-      {/* Hints arrive in step 6. */}
-      <button type="button" className="button button-primary tool" disabled>
+      <button
+        type="button"
+        className="button button-primary tool"
+        disabled={solved}
+        onClick={() => {
+          dispatch({ type: 'hint' })
+        }}
+      >
         {tr.hint}
       </button>
     </div>

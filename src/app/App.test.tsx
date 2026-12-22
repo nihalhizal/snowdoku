@@ -205,3 +205,28 @@ describe('starting a new game', () => {
     expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
   })
 })
+
+describe('hints', () => {
+  const status = () => screen.getByRole('status').textContent
+  const marked = () => screen.queryAllByRole('gridcell', { name: /ipucunda işaretli/ })
+
+  test('say where to look first, and then why, without naming the digit', () => {
+    fireEvent.click(button('İpucu'))
+    expect(status()).toMatch(/^Kardan adam \d\. (kutuya|satıra|sütuna) bakıyor/)
+    expect(marked()).toHaveLength(9)
+
+    fireEvent.click(button('İpucu'))
+    const [hinted, ...others] = marked()
+    expect(others).toEqual([])
+    expect(hinted?.getAttribute('aria-selected')).toBe('true')
+    const place = hinted?.getAttribute('aria-label')?.split(', ')[0]?.replace('satır ', 'satır, ')
+    expect(status()).toContain(`${place ?? ''}:`)
+    expect(status().split(':')[1]).not.toMatch(/\d/)
+  })
+
+  test('ask to clear the snow first', () => {
+    fireEvent.keyDown(window, { key: '5' })
+    fireEvent.click(button('İpucu'))
+    expect(status()).toBe('Önce karlı hücreyi düzelt, sonra ipucu vereyim.')
+  })
+})

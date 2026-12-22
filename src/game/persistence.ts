@@ -8,7 +8,7 @@ const VERSION = 1
 const KEY = 'snowdoku:game'
 
 export function serializeGame(game: GameState): string {
-  return JSON.stringify({ version: VERSION, game: { ...game, notice: undefined } })
+  return JSON.stringify({ version: VERSION, game: { ...game, notice: undefined, hint: undefined } })
 }
 
 /** Returns null unless the text is a complete, valid save. */
@@ -21,7 +21,7 @@ export function parseGame(text: string | null): GameState | null {
     return null
   }
   if (!isRecord(saved) || saved.version !== VERSION || !isGame(saved.game)) return null
-  return { ...saved.game, notice: { kind: 'welcome' } }
+  return { ...saved.game, notice: { kind: 'welcome' }, hint: null }
 }
 
 /** Storage can be blocked or full. The game must stay playable without it. */
@@ -41,7 +41,7 @@ export function saveGame(game: GameState): void {
   }
 }
 
-function isGame(value: unknown): value is Omit<GameState, 'notice'> {
+function isGame(value: unknown): value is Omit<GameState, 'notice' | 'hint'> {
   if (!isRecord(value) || !isPuzzle(value.puzzle)) return false
   const { puzzle } = value.puzzle
   const keepsClues = (snapshot: unknown) =>
