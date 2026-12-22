@@ -1,0 +1,15 @@
+# Dependencies and build output
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# Local files
+*.local
+*.log
+.DS_Store
+.claude/settings.local.json
+
+# Agent skills are restored from skills-lock.json
+.claude/skills
+.agents/skills

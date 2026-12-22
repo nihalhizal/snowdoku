@@ -1,0 +1,11 @@
+{
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false },
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git * push *)",
+      "Bash(gh repo create *)",
+      "Bash(gh pr create *)"
+    ]
+  }
+}
