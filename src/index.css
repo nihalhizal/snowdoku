@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens, taken from docs/prototype/index.html.
+ * `static` emits every variable, so scene SVGs can use var(--color-*) even
+ * when no utility class references the token.
+ */
+@theme static {
+  --font-sans: Nunito, system-ui, sans-serif;
+
+  --color-ink: #f4f3ff;
+  --color-soft: #cdd2ff;
+  --color-snow: #f3f5ff;
+  --color-warm: #ffd391;
+  --color-on-warm: #2a2358;
+  --color-bad: #ffa08e;
+  --color-hint: #8ff0dc;
+
+  --color-board: #121a4a;
+  --color-cell: #26347a;
+  --color-cell-peer: #304193;
+  --color-cell-same: #4a5fc4;
+  --color-cell-selected: #4157bb;
+
+  --color-key: #1b2560;
+  --color-key-hover: #2b3888;
+  --color-key-edge: #111844;
+
+  --color-sky-top: #0d1440;
+  --color-sky-high: #29307c;
+  --color-sky-low: #6a62b8;
+  --color-sky-base: #4a53a8;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    color: var(--color-ink);
+    background: var(--color-sky-base)
+      linear-gradient(
+        var(--color-sky-top),
+        var(--color-sky-high) 230px,
+        var(--color-sky-low) 420px,
+        var(--color-sky-base) 700px
+      )
+      no-repeat;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-warm);
+    outline-offset: 2px;
+  }
+}
