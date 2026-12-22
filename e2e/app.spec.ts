@@ -102,6 +102,8 @@ test('sound is off until the player turns it on', async ({ page }) => {
   await expect(page.locator('.clash')).toHaveCount(1)
   expect(await started()).toEqual([])
   await page.keyboard.press('Backspace')
+  // Otherwise the plow could be heard as soon as the sound is on.
+  await expect(page.locator('.snow-cover')).toHaveCount(0)
 
   await openSettings(page)
   await page.getByRole('switch', { name: 'Ses' }).click()
