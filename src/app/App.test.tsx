@@ -1,10 +1,182 @@
-import { render, screen } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { parseBoard } from '../engine/board.ts'
+import { generatePuzzle, type Puzzle } from '../engine/generator.ts'
+import { createGame } from '../game/game.ts'
+import { createGameStore } from '../game/store.ts'
 import { App } from './App.tsx'
 
-test('renders the app heading', () => {
-  render(<App />)
+// Published on Wikipedia, "Sudoku". Row 1 starts 5 3 _ _ 7; its solution is 5 3 4 6 7 8 9 1 2.
+const PUZZLE: Puzzle = {
+  seed: 0,
+  difficulty: 'easy',
+  puzzle: parseBoard(
+    '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79',
+  ),
+  solution: parseBoard(
+    '534678912672195348198342567859761423426853791713924856961537284287419635345286179',
+  ),
+}
 
-  // getByRole throws when the heading is missing or not exposed to assistive tech.
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Snowdoku')
+let deliver: (puzzle: Puzzle) => Promise<void>
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  let resolve: (puzzle: Puzzle) => void
+  const source = { take: () => new Promise<Puzzle>((done) => (resolve = done)) }
+  deliver = (puzzle) =>
+    act(async () => {
+      resolve(puzzle)
+      await Promise.resolve()
+    })
+  render(<App store={createGameStore(createGame(PUZZLE), source)} />)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name })
+const cell = (name: string) => screen.getByRole('gridcell', { name })
+const message = () => screen.getByRole('status').textContent
+const press = (key: string, options = {}) => fireEvent.keyDown(document.body, { key, ...options })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+
+describe('board', () => {
+  test('is a labelled 9x9 grid with one tab stop', () => {
+    const grid = screen.getByRole('grid', { name: 'Sudoku tahtası' })
+
+    expect(within(grid).getAllByRole('row')).toHaveLength(9)
+    const cells = within(grid).getAllByRole('gridcell')
+    expect(cells).toHaveLength(81)
+    expect(cells.filter((item) => item.tabIndex === 0)).toEqual([cell('1. satır 3. sütun, boş')])
+  })
+
+  test('describes clues, entries, notes and mistakes to screen readers', () => {
+    expect(cell('1. satır 1. sütun, 5, verilen').getAttribute('aria-readonly')).toBe('true')
+
+    press('4')
+    expect(cell('1. satır 3. sütun, 4').getAttribute('aria-invalid')).toBe('false')
+
+    press('5')
+    expect(cell('1. satır 3. sütun, 5, hatalı').getAttribute('aria-invalid')).toBe('true')
+
+    press('Backspace')
+    press('n')
+    press('1')
+    press('4')
+    expect(cell('1. satır 3. sütun, boş, notlar: 1, 4')).toBeTruthy()
+  })
+})
+
+describe('playing', () => {
+  test('with the on-screen buttons', () => {
+    fireEvent.pointerDown(cell('1. satır 4. sütun, boş'))
+    click(/^6/)
+    expect(cell('1. satır 4. sütun, 6')).toBeTruthy()
+
+    click('Geri al')
+    expect(cell('1. satır 4. sütun, boş')).toBeTruthy()
+
+    click('Yinele')
+    expect(cell('1. satır 4. sütun, 6')).toBeTruthy()
+
+    click('Sil')
+    expect(cell('1. satır 4. sütun, boş')).toBeTruthy()
+
+    click('Not')
+    expect(button('Not').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  test('with the keyboard, moving focus along with the selection', () => {
+    press('ArrowRight')
+    expect(document.activeElement).toBe(cell('1. satır 4. sütun, boş'))
+
+    press('6')
+    press('z', { ctrlKey: true })
+    expect(cell('1. satır 4. sütun, boş')).toBeTruthy()
+
+    press('z', { metaKey: true, shiftKey: true })
+    expect(cell('1. satır 4. sütun, 6')).toBeTruthy()
+
+    press('z', { metaKey: true })
+    press('y', { ctrlKey: true })
+    expect(cell('1. satır 4. sütun, 6')).toBeTruthy()
+  })
+
+  test('leaves browser shortcuts alone', () => {
+    press('1', { metaKey: true })
+
+    expect(cell('1. satır 3. sütun, boş')).toBeTruthy()
+  })
+
+  test('explains mistakes in words', () => {
+    press('5')
+    expect(message()).toBe('Bu satırda zaten 5 var: 1. satır, 1. sütun.')
+
+    press('1')
+    expect(message()).toBe('1 burada kimseyle çakışmıyor ama bu hücreye ait değil.')
+  })
+
+  test('shows how many of a digit are left', () => {
+    expect(button('4, 7 kaldı')).toBeTruthy()
+
+    press('4')
+
+    expect(button('4, 6 kaldı')).toBeTruthy()
+  })
+})
+
+describe('starting a new game', () => {
+  const next = generatePuzzle(1, 'hard')
+
+  test('starts at once when there is no progress to lose', async () => {
+    click('Zor')
+    await deliver(next)
+
+    expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
+    expect(button('Zor').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  test('asks before it discards progress', async () => {
+    press('4')
+    click('Zor')
+
+    expect(screen.getByText('Bu oyun silinecek. Yeni oyuna başlansın mı?')).toBeTruthy()
+    expect(document.activeElement).toBe(button('Vazgeç'))
+
+    click('Vazgeç')
+    expect(screen.queryByRole('button', { name: 'Vazgeç' })).toBeNull()
+    expect(document.activeElement).toBe(button('Zor'))
+    expect(cell('1. satır 3. sütun, 4')).toBeTruthy()
+
+    click('Zor')
+    click('Başlat')
+    await deliver(next)
+    expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
+  })
+
+  test('Escape cancels the question', () => {
+    press('4')
+    click('Zor')
+    fireEvent.keyDown(button('Vazgeç'), { key: 'Escape' })
+
+    expect(screen.queryByRole('button', { name: 'Vazgeç' })).toBeNull()
+  })
+
+  test('mentions the wait only when it is noticeable', async () => {
+    click('Zor')
+    act(() => {
+      vi.advanceTimersByTime(199)
+    })
+    expect(message()).not.toBe('Yeni bulmaca hazırlanıyor…')
+
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(message()).toBe('Yeni bulmaca hazırlanıyor…')
+
+    await deliver(next)
+    expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
+  })
 })

@@ -1,7 +1,11 @@
-export function App() {
+import type { GameStore } from '../game/store.ts'
+import { Game } from '../ui/Game.tsx'
+import { GameStoreContext } from '../ui/useGame.ts'
+
+export function App({ store }: { store: GameStore }) {
   return (
-    <main className="p-6 text-center">
-      <h1 className="text-3xl font-extrabold">Snowdoku</h1>
-    </main>
+    <GameStoreContext value={store}>
+      <Game />
+    </GameStoreContext>
   )
 }

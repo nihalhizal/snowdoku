@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Must follow Tailwind, so that its reset does not win over our components. */
+@import './ui/ui.css';
 
 /*
  * Design tokens, taken from docs/prototype/index.html.
@@ -6,17 +8,19 @@
  * when no utility class references the token.
  */
 @theme static {
-  --font-sans: Nunito, system-ui, sans-serif;
+  --font-sans: 'Nunito Variable', system-ui, sans-serif;
 
   --color-ink: #f4f3ff;
   --color-soft: #cdd2ff;
   --color-snow: #f3f5ff;
+  --color-text-shadow: #1c2263;
   --color-warm: #ffd391;
   --color-on-warm: #2a2358;
   --color-bad: #ffa08e;
   --color-hint: #8ff0dc;
 
   --color-board: #121a4a;
+  --color-board-line: #8c97ea;
   --color-cell: #26347a;
   --color-cell-peer: #304193;
   --color-cell-same: #4a5fc4;
