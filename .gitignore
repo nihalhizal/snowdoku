@@ -11,6 +11,7 @@ test-results
 *.log
 .DS_Store
 .claude/settings.local.json
+.claude/launch.json
 
 # Agent skills are restored from skills-lock.json
 .claude/skills
