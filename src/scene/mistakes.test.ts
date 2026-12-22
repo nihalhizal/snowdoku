@@ -185,6 +185,20 @@ test('one mistake replaced by another keeps the snow and throws again', () => {
   expect(onHit.mock.calls).toEqual([[0], [1]])
 })
 
+test('the outline follows when the clash moves to another cell', () => {
+  // 4 is right in cell 2. In cell 3 it clashes with that one, and with the 4 in cell 66.
+  enter(4)
+  select(3)
+  enter(4, 2000)
+  expect(outlines()).toEqual([center(2)])
+
+  select(2)
+  act({ type: 'erase' })
+
+  expect(outlines()).toEqual([center(66)])
+  expect(covers()).toBe(1)
+})
+
 test('a new game clears everything at once, and the plow drives home', () => {
   enter(5, 2000)
   select(3)
@@ -197,7 +211,8 @@ test('a new game clears everything at once, and the plow drives home', () => {
   expect([covers(), balls(), outlines().length]).toEqual([0, 0, 0])
   run(16)
   expect(Math.abs(plowY() - before)).toBeLessThan(40)
-  run(2000)
+  // Finishing the old job would take twice as long.
+  run(700)
   expect(plowY()).toBeGreaterThan(1290)
 })
 
