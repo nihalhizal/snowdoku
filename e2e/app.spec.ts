@@ -138,3 +138,23 @@ test('high contrast modes still show the selection, pressed buttons and switches
     await background('[role="switch"]:not(:checked)'),
   )
 })
+
+test('the security policy of the live site blocks nothing the game needs', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  const response = await page.goto('/')
+  expect(response?.headers()['content-security-policy']).toContain("default-src 'self'")
+
+  await page.getByRole('button', { name: 'Zor' }).click()
+  await expect(page.getByRole('status')).toHaveText('Yeni bulmaca hazır. İyi oyunlar!')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    await document.fonts.ready
+  })
+  expect(await page.evaluate(() => document.fonts.check('16px "Nunito Variable"'))).toBe(true)
+  await openSettings(page)
+  await page.getByRole('switch', { name: 'Ses' }).click()
+  expect(errors).toEqual([])
+})

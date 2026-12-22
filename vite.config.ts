@@ -2,8 +2,13 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import vercel from './vercel.json' with { type: 'json' }
+
+// The browser tests then run with the headers of the live site.
+const everywhere = vercel.headers.find(({ source }) => source === '/(.*)')?.headers ?? []
 
 export default defineConfig({
+  preview: { headers: Object.fromEntries(everywhere.map(({ key, value }) => [key, value])) },
   plugins: [
     react(),
     tailwindcss(),
