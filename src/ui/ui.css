@@ -4,6 +4,8 @@
  */
 @layer components {
   .layout {
+    --space-top: calc(26px + var(--safe-top));
+    --space-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
     isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -12,15 +14,18 @@
     max-width: 1040px;
     min-height: 100svh;
     margin: auto;
-    padding: calc(26px + var(--safe-top)) max(16px, env(safe-area-inset-right))
-      calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: var(--space-top) max(16px, env(safe-area-inset-right)) var(--space-bottom)
+      max(16px, env(safe-area-inset-left));
   }
 
   .stage {
     position: relative;
     aspect-ratio: 1000 / 1330;
-    width: 100%;
-    max-width: max(340px, calc((100vh - 60px) * 0.752));
+    /* As large as the window allows without scrolling. */
+    width: min(
+      100%,
+      max(340px, calc((100svh - var(--space-top) - var(--space-bottom)) * 1000 / 1330))
+    );
     justify-self: center;
   }
 
@@ -142,7 +147,11 @@
     gap: 14px;
     align-self: start;
     justify-items: center;
-    margin-top: clamp(120px, 22vh, 210px);
+    /* Less in a low window, where the panel needs up to 410px. */
+    margin-top: min(
+      clamp(120px, 22vh, 210px),
+      max(0px, calc(100svh - 410px - var(--space-top) - var(--space-bottom)))
+    );
     text-align: center;
   }
 
@@ -451,14 +460,20 @@
       gap: 4px;
       align-content: start;
       max-width: none;
-      padding: calc(8px + var(--safe-top)) 0 calc(24px + env(safe-area-inset-bottom));
+      --space-top: calc(8px + var(--safe-top));
+      --space-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      padding: var(--space-top) 0 var(--space-bottom);
     }
 
-    /* Leaves 170px for the message, the digits and the tools, so all of them fit on screen. */
+    /*
+     * Everything fits on screen when the board can stay at least 360px wide. On small phones
+     * the board matters more: the message, the digits and the tools fit, and the rest is below.
+     */
     .stage {
       aspect-ratio: 960 / 1300;
-      width: min(100%, max(290px, calc((100svh - 170px - var(--safe-top)) * 960 / 1300)));
-      max-width: none;
+      --board-and-all: calc((100svh - 256px - var(--space-top) - var(--space-bottom)) * 960 / 1300);
+      --board-and-keys: calc((100svh - 170px - var(--safe-top)) * 960 / 1300);
+      width: min(100%, max(290px, var(--board-and-all), min(360px, var(--board-and-keys))));
     }
 
     /* The stage is cropped by 20 units at the sides and 10 at the top. */

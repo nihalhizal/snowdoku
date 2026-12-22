@@ -98,6 +98,28 @@ for (const [width, height] of [
   })
 }
 
+for (const [width, height] of [
+  [1512, 861],
+  [1280, 560],
+  [768, 1024],
+  [390, 844],
+] as const) {
+  test(`nothing scrolls at ${String(width)}x${String(height)}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openSavedGame(page)
+    const overflow = () =>
+      page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+    expect(await overflow()).toBe(0)
+
+    // Neither the longest message nor the question before a new game changes that.
+    await page.keyboard.press(String((GAME.puzzle.solution[FIRST_EMPTY] ?? 0) === 1 ? 2 : 1))
+    expect(await overflow()).toBe(0)
+    await page.getByRole('button', { name: 'Zor' }).click()
+    await expect(page.getByRole('button', { name: 'Başla' })).toBeVisible()
+    expect(await overflow()).toBe(0)
+  })
+}
+
 test('has no accessibility violations that axe can detect', async ({ page }) => {
   await openSavedGame(page)
   const violations = async () => (await new AxeBuilder({ page }).analyze()).violations

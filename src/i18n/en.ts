@@ -69,7 +69,7 @@ export const en: Messages = {
   cancel: 'Cancel',
   preparing: 'Preparing a new puzzle…',
 
-  progress: (empty, boxes) => `${String(empty)} empty cells, ${String(boxes)}/9 boxes done`,
+  progress: (empty, boxes) => `${String(empty)} empty, ${String(boxes)}/9 boxes done`,
   allDone: 'All done',
 
   settings: {
