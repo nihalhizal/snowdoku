@@ -57,14 +57,18 @@
     /* The landscape is wider than the window. */
     overflow-x: clip;
     color: var(--color-ink);
-    background: var(--color-sky-base)
+    /*
+     * Safari on iOS 26 ignores theme-color and paints the status bar in this background color,
+     * so it is the top of the sky. The gradient reaches past the page to keep it out of sight.
+     */
+    background: var(--color-sky-top)
       linear-gradient(
         var(--color-sky-top),
         var(--color-sky-high) 230px,
         var(--color-sky-low) 420px,
         var(--color-sky-base) 700px
       )
-      no-repeat;
+      0 0 / 100% calc(100% + 100lvh) no-repeat;
   }
 
   :focus-visible {

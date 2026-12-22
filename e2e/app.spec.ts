@@ -158,3 +158,15 @@ test('the security policy of the live site blocks nothing the game needs', async
   await page.getByRole('switch', { name: 'Ses' }).click()
   expect(errors).toEqual([])
 })
+
+test('the page background continues the sky into the status bar of Safari', async ({ page }) => {
+  await page.goto('/')
+  const [background, themeColor] = await page.evaluate(() => {
+    const probe = document.createElement('i')
+    probe.style.color =
+      document.querySelector<HTMLMetaElement>('[name="theme-color"]')?.content ?? ''
+    document.body.append(probe)
+    return [getComputedStyle(document.body).backgroundColor, getComputedStyle(probe).color]
+  })
+  expect(background).toBe(themeColor)
+})
