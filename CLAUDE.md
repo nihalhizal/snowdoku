@@ -46,13 +46,14 @@ React 19, TypeScript `~6.0` (`typescript-eslint` requires `<6.1`), Vite 8, Tailw
 
 - No backend. The daily puzzle comes from a seed derived from the date.
 - No animation library and no i18n library.
-- No Web Worker unless puzzle generation is measured above 50 ms with a 4x CPU slowdown. Record the measurement in `docs/decisions/`.
+- Puzzles are generated in a Web Worker: see `docs/decisions/0002-generate-puzzles-in-a-worker.md`. The engine itself stays synchronous.
+- Changing the generator, rng or techniques can change the puzzle for a given seed. The seed 2026 tests guard this.
 
 ## Architecture
 
 ```
 src/
-  engine/   pure TS: board, solver, techniques, generator, rng
+  engine/   pure TS: board, solver, techniques, humanSolver, difficulty, generator, rng
   layout/   pure TS: board geometry shared by ui and scene
   game/     reducer, actions, undo, Zustand store, persistence, game events
   scene/    clock, tween, snowman, plow, snowfield, particles, director
