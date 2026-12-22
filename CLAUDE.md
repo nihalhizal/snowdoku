@@ -84,4 +84,4 @@ Before animation work, read the relevant skill: `apple-design`, `animate`, `chor
 
 ## Skills
 
-Skill folders are git-ignored; `skills-lock.json` is committed.
+Skill folders are git-ignored; `skills-lock.json` is committed. Restore them with `npx skills@latest install`.
