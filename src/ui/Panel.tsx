@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Difficulty } from '../engine/difficulty.ts'
 import { completedBoxes, isSolved } from '../game/selectors.ts'
-import { tr } from '../i18n/tr.ts'
 import { Controls } from './Controls.tsx'
+import { SettingsDialog } from './SettingsDialog.tsx'
 import { noticeText } from './noticeText.ts'
 import { useDelayed } from './useDelayed.ts'
 import { useGame, useGameStore } from './useGame.ts'
+import { useMessages } from './useSettings.ts'
 
-const DIFFICULTIES = ['easy', 'medium', 'hard'] as const
+type Choice = Difficulty | 'daily'
+
+const CHOICES: readonly Choice[] = ['easy', 'medium', 'hard', 'daily']
 
 export function Panel() {
+  const text = useMessages()
   const store = useGameStore()
-  const difficulty = useGame(({ game }) => game.puzzle.difficulty)
-  const [asking, setAsking] = useState<Difficulty | null>(null)
+  const current = useGame(({ game }): Choice => (game.daily ? 'daily' : game.puzzle.difficulty))
+  const [asking, setAsking] = useState<Choice | null>(null)
   const asker = useRef<HTMLButtonElement>(null)
 
-  const start = (next: Difficulty) => {
+  const start = (next: Choice) => {
     setAsking(null)
     void store.getState().newGame(next)
   }
@@ -39,45 +43,50 @@ export function Panel() {
         )}
       </div>
       <Controls />
-      <div className="levels" role="group" aria-label={tr.newGameDifficulty}>
-        {DIFFICULTIES.map((level) => (
+      <div className="levels" role="group" aria-label={text.newGame}>
+        {CHOICES.map((choice) => (
           <button
-            key={level}
+            key={choice}
             type="button"
             className="button"
-            aria-pressed={level === difficulty}
+            aria-pressed={choice === current}
             onClick={(event) => {
               const { game } = store.getState()
               if (game.past.length === 0 || isSolved(game)) {
-                start(level)
+                start(choice)
               } else {
                 asker.current = event.currentTarget
-                setAsking(level)
+                setAsking(choice)
               }
             }}
           >
-            {tr.difficulty[level]}
+            {choice === 'daily' ? text.daily : text.difficulty[choice]}
           </button>
         ))}
       </div>
-      <Progress />
+      <div className="footer">
+        <Progress />
+        <SettingsDialog />
+      </div>
     </div>
   )
 }
 
 function Message({ hidden }: { hidden: boolean }) {
+  const text = useMessages()
   const notice = useGame(({ game }) => game.notice)
   const waiting = useDelayed(
     useGame((state) => state.preparing),
     200,
   )
-  const text = waiting ? tr.preparing : noticeText(notice)
+  const message = waiting ? text.preparing : noticeText(notice, text)
 
   // Stays mounted, because screen readers only announce changes inside a live region.
-  return <p role="status">{hidden ? '' : text}</p>
+  return <p role="status">{hidden ? '' : message}</p>
 }
 
 function ConfirmNewGame({ onStart, onCancel }: { onStart: () => void; onCancel: () => void }) {
+  const text = useMessages()
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCancel()
@@ -90,12 +99,12 @@ function ConfirmNewGame({ onStart, onCancel }: { onStart: () => void; onCancel: 
 
   return (
     <div className="confirm" role="group" aria-labelledby="confirm-new-game">
-      <p id="confirm-new-game">{tr.confirmNewGame}</p>
+      <p id="confirm-new-game">{text.confirmNewGame}</p>
       <button type="button" className="button button-primary" onClick={onStart}>
-        {tr.start}
+        {text.start}
       </button>
       <button type="button" className="button" ref={focusOnMount} onClick={onCancel}>
-        {tr.cancel}
+        {text.cancel}
       </button>
     </div>
   )
@@ -106,12 +115,13 @@ const focusOnMount = (element: HTMLElement | null) => {
 }
 
 function Progress() {
+  const text = useMessages()
   const empty = useGame(({ game }) => game.values.filter((value) => value === 0).length)
   const boxes = useGame(({ game }) => completedBoxes(game))
 
   return (
     <p className="progress">
-      {empty === 0 && boxes === 9 ? tr.allDone : tr.progress(empty, boxes)}
+      {empty === 0 && boxes === 9 ? text.allDone : text.progress(empty, boxes)}
     </p>
   )
 }

@@ -10,9 +10,10 @@
     gap: 18px 44px;
     align-items: center;
     max-width: 1040px;
-    min-height: 100vh;
+    min-height: 100svh;
     margin: auto;
-    padding: 26px 16px 40px;
+    padding: calc(26px + var(--safe-top)) max(16px, env(safe-area-inset-right))
+      calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
   .stage {
@@ -186,6 +187,7 @@
     font-weight: 800;
     cursor: pointer;
     user-select: none;
+    -webkit-touch-callout: none;
     touch-action: manipulation;
   }
 
@@ -269,8 +271,109 @@
     justify-content: center;
   }
 
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: center;
+  }
+
   .progress {
     font-weight: 800;
+  }
+
+  .settings {
+    width: min(420px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 2px solid var(--color-board-line);
+    border-radius: 20px;
+    background: var(--color-board);
+    color: var(--color-ink);
+    text-align: left;
+  }
+
+  .settings::backdrop {
+    background: color-mix(in srgb, var(--color-sky-top) 70%, transparent);
+  }
+
+  .settings h2 {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .settings > .button {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .setting {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+    font-weight: 800;
+  }
+
+  .setting label {
+    flex: 1;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+
+  .setting small {
+    display: block;
+    color: var(--color-soft);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .languages {
+    display: flex;
+    gap: 8px;
+  }
+
+  .setting input {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 30px;
+    border: 2px solid var(--color-board-line);
+    border-radius: 15px;
+    background: var(--color-key);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .setting input::before {
+    content: '';
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: 20px;
+    border-radius: 50%;
+    background: var(--color-soft);
+    transition: transform 120ms ease-out;
+  }
+
+  .setting input:checked {
+    border-color: var(--color-warm);
+    background: var(--color-warm);
+  }
+
+  .setting input:checked::before {
+    background: var(--color-on-warm);
+    transform: translateX(22px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .setting input::before {
+      transition: none;
+    }
   }
 
   @media (max-width: 820px) {
@@ -279,13 +382,13 @@
       gap: 4px;
       align-content: start;
       max-width: none;
-      padding: 8px 0 24px;
+      padding: calc(8px + var(--safe-top)) 0 calc(24px + env(safe-area-inset-bottom));
     }
 
     /* Leaves 170px for the message, the digits and the tools, so all of them fit on screen. */
     .stage {
       aspect-ratio: 960 / 1300;
-      width: min(100%, max(290px, calc((100svh - 170px) * 960 / 1300)));
+      width: min(100%, max(290px, calc((100svh - 170px - var(--safe-top)) * 960 / 1300)));
       max-width: none;
     }
 

@@ -5,11 +5,12 @@ import { columnOf, PEERS, rowOf } from '../engine/board.ts'
 import type { GameState } from '../game/game.ts'
 import { hintedCells } from '../game/hint.ts'
 import { isClue, mistakesOf } from '../game/selectors.ts'
-import { tr } from '../i18n/tr.ts'
 import { cellId } from './focusCell.ts'
 import { useGame } from './useGame.ts'
+import { useMessages } from './useSettings.ts'
 
 export function Cell({ cell }: { cell: number }) {
+  const text = useMessages()
   const { value, notes, clue, highlight, mistake, hinted } = useGame(
     useShallow(({ game }) => viewOf(game, cell)),
   )
@@ -28,7 +29,7 @@ export function Cell({ cell }: { cell: number }) {
       aria-selected={highlight === 'selected'}
       aria-readonly={clue}
       aria-invalid={mistake}
-      aria-label={tr.cell({
+      aria-label={text.cell({
         row: rowOf(cell) + 1,
         column: columnOf(cell) + 1,
         digit: value || null,

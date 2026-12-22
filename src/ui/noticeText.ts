@@ -1,37 +1,37 @@
 import { columnOf, rowOf } from '../engine/board.ts'
 import type { Notice } from '../game/game.ts'
 import { currentStep, type Hint, unitsToSearch } from '../game/hint.ts'
-import { tr } from '../i18n/tr.ts'
+import type { Messages } from '../i18n/messages.ts'
 
-export function noticeText(notice: Notice | null): string {
+export function noticeText(notice: Notice | null, text: Messages): string {
   if (!notice) return ''
   switch (notice.kind) {
     case 'conflict':
-      return tr.notice.conflict(
+      return text.notice.conflict(
         notice.digit,
         notice.unit,
         rowOf(notice.cell) + 1,
         columnOf(notice.cell) + 1,
       )
     case 'wrong':
-      return tr.notice.wrong(notice.digit)
+      return text.notice.wrong(notice.digit)
     case 'boxCompleted':
-      return tr.notice.boxCompleted(notice.boxes)
+      return text.notice.boxCompleted(notice.boxes)
     case 'hiddenMistake':
-      return tr.notice.hiddenMistake(notice.box + 1)
+      return text.notice.hiddenMistake(notice.box + 1)
     case 'hint':
-      return hintText(notice.hint)
+      return hintText(notice.hint, text)
     default:
-      return tr.notice[notice.kind]
+      return text.notice[notice.kind]
   }
 }
 
-function hintText(hint: Hint): string {
+function hintText(hint: Hint, text: Messages): string {
   const step = currentStep(hint)
-  if (!hint.explained) return tr.hintArea(unitsToSearch(step))
+  if (!hint.explained) return text.hintArea(unitsToSearch(step))
 
   const [first = 0, second = first] = step.cells
-  return tr.hintReason(step.technique, {
+  return text.hintReason(step.technique, {
     digits: step.digits,
     units: step.units,
     row: rowOf(first) + 1,

@@ -60,6 +60,7 @@ src/
   scene/    clock, tween, snowman, plow, snowfield, particles, director
   ui/       Board, Cell, NumberPad, Hint, Settings
   i18n/     typed tr/en dictionary
+  settings/ settings store, defaults, persistence
   app/      composition root: connects game, scene and ui
 ```
 

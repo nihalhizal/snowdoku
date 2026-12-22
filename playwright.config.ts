@@ -8,7 +8,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   reporter: isCI ? 'github' : 'list',
-  use: { baseURL: `http://localhost:${String(PORT)}`, trace: 'retain-on-failure' },
+  use: { locale: 'tr-TR', baseURL: `http://localhost:${String(PORT)}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   // Tests run against the production build.
   webServer: {

@@ -29,7 +29,7 @@ const mouth = () => find('[data-part="mouth"]').getAttribute('d')
 beforeEach(() => {
   popDigit.mockClear()
   host = document.createElement('div')
-  scene = createScene(host, { popDigit, onWoken: () => {} })
+  scene = createScene(host, { popDigit, onImpact: () => {}, onWoken: () => {} })
   begin(0)
   run(16)
 })

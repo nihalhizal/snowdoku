@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { type Digit, UNITS } from '../engine/board.ts'
 import type { Step, Technique } from '../engine/techniques.ts'
+import { tr } from '../i18n/tr.ts'
 import { noticeText } from './noticeText.ts'
 
 const unit = (kind: 'row' | 'column' | 'box', number: number) => {
@@ -15,17 +16,20 @@ const step = (
   cells: number[],
 ): Step => ({ technique, digits, units, cells, placement: null, eliminations: [] })
 const explain = (item: Step, index = 0) =>
-  noticeText({
-    kind: 'hint',
-    hint: { steps: Array.from({ length: index + 1 }, () => item), index, explained: true },
-  })
+  noticeText(
+    {
+      kind: 'hint',
+      hint: { steps: Array.from({ length: index + 1 }, () => item), index, explained: true },
+    },
+    tr,
+  )
 
 const NAKED = step('nakedSingle', [4], [unit('box', 1), unit('row', 1), unit('column', 3)], [2])
 const X_WING = step('xWing', [6], [unit('row', 2), unit('row', 7)], [9, 12, 54, 57])
 
 test('points at one unit, or at both lines of an X-wing', () => {
   const area = (item: Step) =>
-    noticeText({ kind: 'hint', hint: { steps: [item], index: 0, explained: false } })
+    noticeText({ kind: 'hint', hint: { steps: [item], index: 0, explained: false } }, tr)
 
   expect(area(NAKED)).toMatch(/^Kardan adam 1\. kutuya bakıyor\./)
   expect(area(X_WING)).toMatch(/^Kardan adam 2\. ve 7\. satıra bakıyor\./)

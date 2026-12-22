@@ -11,7 +11,7 @@ interface CellDescription {
   hinted: boolean
 }
 
-interface StepDescription {
+export interface StepDescription {
   digits: readonly Digit[]
   units: readonly Pick<Unit, 'kind' | 'index'>[]
   /** The first marked cell, counted from 1. */
@@ -85,8 +85,9 @@ export const tr = {
   redo: 'Yinele',
   hint: 'İpucu',
 
-  newGameDifficulty: 'Yeni oyun zorluğu',
+  newGame: 'Yeni oyun',
   difficulty: { easy: 'Kolay', medium: 'Orta', hard: 'Zor' },
+  daily: 'Günlük',
   confirmNewGame: 'Bu oyun silinecek. Yeni oyuna başlansın mı?',
   start: 'Başlat',
   cancel: 'Vazgeç',
@@ -95,6 +96,20 @@ export const tr = {
   progress: (empty: number, boxes: number) =>
     `${String(empty)} boş hücre, ${String(boxes)}/9 kutu bitti`,
   allDone: 'Hepsi tamam',
+
+  settings: {
+    title: 'Ayarlar',
+    language: 'Dil',
+    revealsWrong: 'Yanlış sayıları göster',
+    revealsWrongDetail: 'Kapalıyken yalnızca başka bir sayıyla çakışanlar işaretlenir.',
+    calmScene: 'Sahneyi sakinleştir',
+    calmSceneDetail: 'Kar ve karakterler hareketsiz durur.',
+    vibration: 'Titreşim',
+    vibrationDetail: 'Kartopu çarpınca kısa bir dokunuş.',
+    shortcuts: 'Klavye kısayolları her yerde',
+    shortcutsDetail: 'Kapalıyken sayılar ve N yalnızca tahta odaktayken çalışır.',
+    close: 'Kapat',
+  },
 
   hintArea: (units: StepDescription['units']) =>
     `Kardan adam ${numbered(units, TO_UNIT)} bakıyor. Bulamazsan ipucuna bir daha bas.`,

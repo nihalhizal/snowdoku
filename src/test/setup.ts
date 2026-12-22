@@ -7,6 +7,12 @@ afterEach(cleanup)
 // jsdom has none of these.
 Element.prototype.animate = vi.fn()
 Element.prototype.getAnimations = () => []
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+}
 HTMLCanvasElement.prototype.getContext = () => null
 window.matchMedia = (query) =>
   Object.assign(new EventTarget(), {

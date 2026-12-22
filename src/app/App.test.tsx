@@ -4,6 +4,12 @@ import { parseBoard } from '../engine/board.ts'
 import { generatePuzzle, type Puzzle } from '../engine/generator.ts'
 import { createGame } from '../game/game.ts'
 import { createGameStore } from '../game/store.ts'
+import {
+  createSettingsStore,
+  defaultSettings,
+  type Settings,
+  type SettingsStore,
+} from '../settings/settings.ts'
 import { App } from './App.tsx'
 
 // Published on Wikipedia, "Sudoku". Row 1 starts 5 3 _ _ 7; its solution is 5 3 4 6 7 8 9 1 2.
@@ -18,6 +24,7 @@ const PUZZLE: Puzzle = {
   ),
 }
 
+let settings: SettingsStore
 let deliver: (puzzle: Puzzle) => Promise<void>
 
 beforeEach(() => {
@@ -32,7 +39,8 @@ beforeEach(() => {
       resolve(puzzle)
       await Promise.resolve()
     })
-  render(<App store={createGameStore(createGame(PUZZLE), source)} />)
+  settings = createSettingsStore(defaultSettings(['tr']))
+  render(<App store={createGameStore(createGame(PUZZLE), source)} settings={settings} />)
 })
 
 afterEach(() => {
@@ -232,4 +240,74 @@ describe('hints', () => {
     fireEvent.click(button('İpucu'))
     expect(status()).toBe('Önce karlı hücreyi düzelt, sonra ipucu vereyim.')
   })
+})
+
+describe('settings', () => {
+  const change = (changes: Partial<Settings>) => {
+    act(() => {
+      settings.getState().change(changes)
+    })
+  }
+
+  test('switch the language of everything, including the current message', () => {
+    press('5')
+    click('Ayarlar')
+    click('English')
+
+    expect(document.documentElement.lang).toBe('en')
+    expect(message()).toBe('This row already has a 5: row 1, column 1.')
+    expect(cell('row 1 column 3, 5, mistake')).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy()
+  })
+
+  test('hide wrong digits that clash with nothing, everywhere', () => {
+    change({ revealsWrong: false })
+    press('1')
+
+    expect(cell('1. satır 3. sütun, 1').getAttribute('aria-invalid')).toBe('false')
+    expect(message()).toBe('')
+  })
+
+  test('limit typing to the board, for people whose software types by accident', () => {
+    change({ shortcuts: false })
+    press('4')
+    press('n')
+    expect(cell('1. satır 3. sütun, boş')).toBeTruthy()
+    expect(button('Not').getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.keyDown(cell('1. satır 3. sütun, boş'), { key: '4' })
+    expect(cell('1. satır 3. sütun, 4')).toBeTruthy()
+  })
+
+  test('keep the board untouched while they are open', () => {
+    click('Ayarlar')
+    press('4')
+    expect(cell('1. satır 3. sütun, boş')).toBeTruthy()
+
+    click('Kapat')
+    press('4')
+    expect(cell('1. satır 3. sütun, 4')).toBeTruthy()
+  })
+
+  test('calm the scene', () => {
+    const scene = document.querySelector('.scene')
+    change({ calmScene: true })
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    const still = scene?.innerHTML
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(scene?.innerHTML).toBe(still)
+  })
+})
+
+test('the daily puzzle is one of the new games', async () => {
+  click('Günlük')
+  await deliver(generatePuzzle(20261222, 'medium'))
+
+  expect(message()).toBe('Günün bulmacası hazır. İyi oyunlar!')
+  expect(button('Günlük').getAttribute('aria-pressed')).toBe('true')
+  expect(button('Orta').getAttribute('aria-pressed')).toBe('false')
 })

@@ -74,7 +74,8 @@ export default defineConfig(
   },
 
   // ui -> game -> engine. The scene only listens to the events that game publishes.
-  boundary('game', ['app', 'scene', 'ui']),
-  boundary('scene', ['app', 'ui'], REACT),
+  boundary('game', ['app', 'i18n', 'scene', 'settings', 'ui']),
+  boundary('settings', ['app', 'game', 'layout', 'scene', 'ui'], REACT),
+  boundary('scene', ['app', 'i18n', 'settings', 'ui'], REACT),
   boundary('ui', ['app', 'scene']),
 )

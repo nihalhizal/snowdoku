@@ -17,6 +17,7 @@ interface Options {
   rewards: Rewards
   /** Where the outlines of clashing digits are drawn. */
   marks: SVGGElement
+  onImpact: () => void
   /** Makes a digit jump out for a moment, after `delay` milliseconds. */
   popDigit: (cell: number, delay?: number) => void
 }
@@ -40,6 +41,7 @@ export function createDirector({
   launch,
   rewards,
   marks,
+  onImpact,
   popDigit,
 }: Options) {
   const troubles = new Map<number, Trouble>()
@@ -115,7 +117,9 @@ export function createDirector({
       trouble.cancelThrow = launch(hand, target, () => {
         trouble.shown = true
         outline(trouble)
-        if (trouble.clash !== null) popDigit(trouble.clash)
+        if (trouble.clash === null) return
+        popDigit(trouble.clash)
+        onImpact()
       })
     })
   }

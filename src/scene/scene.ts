@@ -20,6 +20,8 @@ import { draw, svgElement } from './svg.ts'
 interface Options {
   /** Makes a digit jump out for a moment, after `delay` milliseconds. Not called when calm. */
   popDigit: (cell: number, delay: number) => void
+  /** A snowball hit a digit. Not called when calm. */
+  onImpact: () => void
   /** The player woke the snowman by touching him. */
   onWoken: () => void
 }
@@ -37,7 +39,7 @@ export interface Scene {
 }
 
 /** Draws the scene into `host`. It listens to the game but never changes it, and does not start by itself. */
-export function createScene(host: HTMLElement, { popDigit, onWoken }: Options): Scene {
+export function createScene(host: HTMLElement, { popDigit, onImpact, onWoken }: Options): Scene {
   const clock = createClock()
   const { ledge, ground } = createSnow()
 
@@ -78,6 +80,9 @@ export function createScene(host: HTMLElement, { popDigit, onWoken }: Options): 
     launch: createLauncher(flying, clock, puff),
     rewards,
     marks,
+    onImpact: () => {
+      if (!clock.calm) onImpact()
+    },
     popDigit: (cell, delay = 0) => {
       if (!clock.calm) popDigit(cell, delay)
     },

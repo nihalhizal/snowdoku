@@ -3,6 +3,7 @@ import { DIGITS } from '../engine/board.ts'
 import type { Action } from '../game/game.ts'
 import { focusCell } from './focusCell.ts'
 import { useGameStore } from './useGame.ts'
+import { useSettingsStore } from './useSettings.ts'
 
 const ARROWS: Partial<Record<string, Action>> = {
   ArrowUp: { type: 'move', rows: -1, columns: 0 },
@@ -24,20 +25,28 @@ function actionFor(event: KeyboardEvent): Action | null {
   return digit ? { type: 'enter', digit } : null
 }
 
+const isCharacter = (event: KeyboardEvent) =>
+  event.key.length === 1 && !event.ctrlKey && !event.metaKey
+
 /**
  * Listens on the window, so typing works right after loading and after a click
  * on a button (Safari does not focus clicked buttons).
  */
 export function useKeyboard() {
   const store = useGameStore()
+  const settings = useSettingsStore()
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // The settings are open.
+      if (document.querySelector('dialog[open]')) return
       const { dispatch } = store.getState()
       const hasModifier = event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
       const move = hasModifier ? undefined : ARROWS[event.key]
       const action = move ?? actionFor(event)
       if (!action) return
+      const onBoard = event.target instanceof Element && event.target.closest('.board') !== null
+      if (isCharacter(event) && !onBoard && !settings.getState().settings.shortcuts) return
 
       event.preventDefault()
       dispatch(action)
@@ -47,5 +56,5 @@ export function useKeyboard() {
     return () => {
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [store])
+  }, [store, settings])
 }

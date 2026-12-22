@@ -5,12 +5,21 @@ import type { GameStore } from '../game/store.ts'
 import { cellCenter } from '../layout/stage.ts'
 import { runLoop } from '../scene/loop.ts'
 import { createScene } from '../scene/scene.ts'
+import type { SettingsStore } from '../settings/settings.ts'
 import { popDigit } from '../ui/popDigit.ts'
 
 /** Runs the scene in `host` and keeps it up to date with the game. Returns a stop function. */
-export function connectScene(host: HTMLElement, store: GameStore): () => void {
+export function connectScene(
+  host: HTMLElement,
+  store: GameStore,
+  settings: SettingsStore,
+): () => void {
   const scene = createScene(host, {
     popDigit,
+    onImpact: () => {
+      // Missing on iPhones.
+      if (settings.getState().settings.vibration && 'vibrate' in navigator) navigator.vibrate(18)
+    },
     onWoken: () => {
       store.getState().dispatch({ type: 'notify', notice: { kind: 'snowmanWoken' } })
     },
@@ -37,9 +46,10 @@ export function connectScene(host: HTMLElement, store: GameStore): () => void {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const followMotion = () => {
-    scene.setCalm(reducedMotion.matches)
+    scene.setCalm(reducedMotion.matches || settings.getState().settings.calmScene)
   }
   followMotion()
+  stops.push(settings.subscribe(followMotion))
   reducedMotion.addEventListener('change', followMotion)
   stops.push(() => {
     reducedMotion.removeEventListener('change', followMotion)

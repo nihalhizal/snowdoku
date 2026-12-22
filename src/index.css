@@ -40,16 +40,20 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* The page reaches under the notch of an installed app; its content does not. */
+    --safe-top: env(safe-area-inset-top, 0px);
   }
 
   html {
     -webkit-tap-highlight-color: transparent;
     /* Keeps the clip on body from moving to the viewport, where it would still leave overflow. */
     overflow-x: clip;
+    /* An accidental pull must not reload the game. */
+    overscroll-behavior: none;
   }
 
   body {
-    min-height: 100vh;
+    min-height: 100svh;
     /* The landscape is wider than the window. */
     overflow-x: clip;
     color: var(--color-ink);

@@ -1,9 +1,10 @@
 import { type Digit, DIGITS } from '../engine/board.ts'
 import { isSolved, remainingOf } from '../game/selectors.ts'
-import { tr } from '../i18n/tr.ts'
 import { useGame } from './useGame.ts'
+import { useMessages } from './useSettings.ts'
 
 export function Controls() {
+  const text = useMessages()
   const dispatch = useGame((state) => state.dispatch)
   const noteMode = useGame(({ game }) => game.noteMode)
   const solved = useGame(({ game }) => isSolved(game))
@@ -11,7 +12,7 @@ export function Controls() {
   const canRedo = useGame(({ game }) => game.future.length > 0)
 
   return (
-    <div className="controls" role="group" aria-label={tr.controls}>
+    <div className="controls" role="group" aria-label={text.controls}>
       {DIGITS.map((digit) => (
         <DigitKey key={digit} digit={digit} />
       ))}
@@ -23,7 +24,7 @@ export function Controls() {
           dispatch({ type: 'erase' })
         }}
       >
-        {tr.erase}
+        {text.erase}
       </button>
       <button
         type="button"
@@ -33,7 +34,7 @@ export function Controls() {
           dispatch({ type: 'toggleNoteMode' })
         }}
       >
-        {tr.notes}
+        {text.notes}
       </button>
       <button
         type="button"
@@ -43,7 +44,7 @@ export function Controls() {
           dispatch({ type: 'undo' })
         }}
       >
-        {tr.undo}
+        {text.undo}
       </button>
       <button
         type="button"
@@ -53,7 +54,7 @@ export function Controls() {
           dispatch({ type: 'redo' })
         }}
       >
-        {tr.redo}
+        {text.redo}
       </button>
       <button
         type="button"
@@ -63,13 +64,14 @@ export function Controls() {
           dispatch({ type: 'hint' })
         }}
       >
-        {tr.hint}
+        {text.hint}
       </button>
     </div>
   )
 }
 
 function DigitKey({ digit }: { digit: Digit }) {
+  const text = useMessages()
   const dispatch = useGame((state) => state.dispatch)
   const remaining = useGame(({ game }) => remainingOf(game, digit))
 
@@ -82,7 +84,7 @@ function DigitKey({ digit }: { digit: Digit }) {
         dispatch({ type: 'enter', digit })
       }}
     >
-      <span className="sr-only">{tr.digitKey(digit, remaining)}</span>
+      <span className="sr-only">{text.digitKey(digit, remaining)}</span>
       <span aria-hidden="true">{digit}</span>
       <small aria-hidden="true">{remaining || ''}</small>
     </button>
