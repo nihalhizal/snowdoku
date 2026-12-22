@@ -26,6 +26,7 @@ Use the Node version in `.nvmrc` (`nvm use`).
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build`: the CI checks
 - `npm run test:e2e`: Playwright and axe against the production build (also in CI). Needs `npx playwright install chromium --only-shell` once.
 - `npm run format`: apply Prettier
+- `npm run measure`: the numbers in README.md, from the last build. Update README.md when they change.
 - `npx vitest run <file>`: a single test file
 
 ## Design

@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "measure": "node scripts/measure.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
