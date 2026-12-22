@@ -66,7 +66,7 @@ test('the game and its history survive a reload', async ({ page }) => {
 
 test('a hard puzzle comes from the worker', async ({ page }) => {
   await openSavedGame(page)
-  expect(page.workers()).toHaveLength(1)
+  await expect.poll(() => page.workers().length).toBe(1)
   const errors: Error[] = []
   page.on('pageerror', (error) => errors.push(error))
 
