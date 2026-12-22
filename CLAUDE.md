@@ -1,0 +1,87 @@
+# Snowdoku
+
+A web sudoku with small characters living around the board. It is a portfolio project: code quality, reasoned decisions and measured results matter as much as looks.
+
+Talk to the user in **Turkish**. Write code, commits, README and docs in **English**.
+
+## Working rules
+
+1. Do one roadmap step at a time, then stop until the user says to continue.
+2. End each step by reporting: what was done, files changed, why, how it was verified (command and result), what to try by hand, and the next step.
+3. Make small commits. Each is one logical change that builds on its own. Use Conventional Commits.
+4. Never push, open a PR or deploy without explicit approval. List the commits first. Approval covers one push only.
+5. Never add `Co-Authored-By: Claude`, "Generated with Claude Code", session links or similar to commits or PRs.
+6. Do not change the design (characters, colors, scenes, effects, names) without asking first.
+7. Never report a measurement or test that was not run. Say so when something does not work.
+8. Object when a decision looks wrong, and recommend the best option with the reason.
+9. Justify each new dependency in one sentence. Do not add one for something a few lines can do.
+
+A step is done only when `typecheck`, `lint`, `format:check`, `test` and `build` all pass.
+
+## Commands
+
+Use the Node version in `.nvmrc` (`nvm use`).
+
+- `npm run dev`: dev server
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build`: the CI checks
+- `npm run format`: apply Prettier
+- `npx vitest run <file>`: a single test file
+
+## Design
+
+`docs/prototype/index.html` is the approved reference for look, characters, colors, timing and copy. Do not port its code as is.
+
+- Snow gathers on the board's top edge, where the snowman lives. The plow, driven by a bird in a green beret, clears the snow at the bottom. Digits stay plain and readable. Characters enter cells only in response to an event.
+- **Snowman:** looks at the selected cell, breathes, blinks, dozes off after 25 s without input, and is happy when touched.
+- **Conflicting mistake:** the digit appears at once, snow covers the cell (digit still readable), and the snowman throws a snowball at the conflicting digit. Text says why and where.
+- **Wrong but not conflicting:** no snowball; the snowman shakes his head. Can be turned off in settings, because it gives a hint. When off, nothing else may reveal it either, including the remaining-digit counts.
+- **Correction:** the plow hops to the cell, clears it and returns. Several corrections queue up.
+- **Progress:** each finished box earns a part: scarf, three buttons, two mittens, hat, pompom. The ninth lights the cabin and brings a small friend.
+- **Hint:** never gives the answer. First the row, column or box to look at; on the second press, the cell and the reason.
+- No lives, time pressure, ads or required sign-up. Winter only for now, but keep the scene separable.
+
+## Stack
+
+React 19, TypeScript `~6.0` (`typescript-eslint` requires `<6.1`), Vite 8, Tailwind 4, Zustand 5, Vitest, fast-check, React Testing Library, Playwright, axe, vite-plugin-pwa. ESLint 9: see `docs/decisions/0001-stay-on-eslint-9.md`. Install each one in the step that first needs it.
+
+- No backend. The daily puzzle comes from a seed derived from the date.
+- No animation library and no i18n library.
+- No Web Worker unless puzzle generation is measured above 50 ms with a 4x CPU slowdown. Record the measurement in `docs/decisions/`.
+
+## Architecture
+
+```
+src/
+  engine/   pure TS: board, solver, techniques, generator, rng
+  layout/   pure TS: board geometry shared by ui and scene
+  game/     reducer, actions, undo, Zustand store, persistence, game events
+  scene/    clock, tween, snowman, plow, snowfield, particles, director
+  ui/       Board, Cell, NumberPad, Hint, Settings
+  i18n/     typed tr/en dictionary
+  app/      composition root: connects game, scene and ui
+```
+
+- Dependencies point `ui -> game -> engine`. ESLint enforces the layer boundaries in `eslint.config.js`.
+- `scene` never changes the game. It listens to typed events from `game`: `mistake`, `corrected`, `boxCompleted`, `solved`, `idle`.
+- The director turns events into character behavior. Each character is a typed state machine. Plow jobs wait in a queue.
+- Animation frames never trigger a React render; characters update through refs.
+- The clock is injectable, so tests advance time by hand.
+- Game state is serializable and survives a reload. Cells subscribe with narrow selectors.
+- Design tokens live only in `src/index.css`.
+
+## Motion and accessibility
+
+Before animation work, read the relevant skill: `apple-design`, `animate`, `choreograph`, `mobile-native`. If a skill conflicts with this file, this file wins.
+
+- Digit entry, selection and keyboard movement are instant, with no animation.
+- No animation blocks input. Correcting a mistake while the snowball is in flight cancels cleanly and leaves no snow or snowball behind.
+- No flashing. Snowfall and idle motion stay calm and never pass in front of digits.
+- The loop stops while the tab is hidden. Settings include "calm the scene".
+- `prefers-reduced-motion`: no snowfall, throwing or driving. Snow cover, marks and text appear in their final state, with the same information.
+- Mistakes are never shown by color alone: use snow, outline, text and `aria-live` together.
+- Sound and vibration are optional. Sound is off by default.
+- At 360 px width, the board and number keys fit without scrolling.
+
+## Skills
+
+Skill folders are git-ignored; `skills-lock.json` is committed.
