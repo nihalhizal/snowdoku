@@ -2,6 +2,8 @@
 
 A calm sudoku in the browser, with a snowman who watches the board. Put a digit where it clashes, and he throws a snowball at the digit it clashes with. Correct it, and a small plow clears the snow.
 
+**[Play it](https://playsnowdoku.vercel.app)**
+
 ![A wrong 9 is covered by snow and a snowball hits the other 9. After the correction a plow clears the cell. The right digit finishes the box, and the snowman gets a scarf.](docs/demo.webp)
 
 - **Mistakes explain themselves.** Text says what clashes and where, next to the snow and the outline.
