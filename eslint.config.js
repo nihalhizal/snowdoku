@@ -42,7 +42,15 @@ function boundary(layer, forbidden, packages = []) {
 }
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage', 'docs/prototype', '.claude', '.agents']),
+  globalIgnores([
+    'dist',
+    'coverage',
+    'playwright-report',
+    'test-results',
+    'docs/prototype',
+    '.claude',
+    '.agents',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],

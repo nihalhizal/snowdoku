@@ -16,7 +16,7 @@ Talk to the user in **Turkish**. Write code, commits, README and docs in **Engli
 8. Object when a decision looks wrong, and recommend the best option with the reason.
 9. Justify each new dependency in one sentence. Do not add one for something a few lines can do.
 
-A step is done only when `typecheck`, `lint`, `format:check`, `test` and `build` all pass.
+A step is done only when `typecheck`, `lint`, `format:check`, `test`, `build` and `test:e2e` all pass.
 
 ## Commands
 
@@ -24,6 +24,7 @@ Use the Node version in `.nvmrc` (`nvm use`).
 
 - `npm run dev`: dev server
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build`: the CI checks
+- `npm run test:e2e`: Playwright and axe against the production build (also in CI). Needs `npx playwright install chromium --only-shell` once.
 - `npm run format`: apply Prettier
 - `npx vitest run <file>`: a single test file
 

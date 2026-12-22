@@ -1,0 +1,19 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const PORT = 4173
+const isCI = Boolean(process.env.CI)
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  forbidOnly: isCI,
+  reporter: isCI ? 'github' : 'list',
+  use: { baseURL: `http://localhost:${String(PORT)}`, trace: 'retain-on-failure' },
+  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  // Tests run against the production build.
+  webServer: {
+    command: `npm run build && npm run preview -- --port ${String(PORT)} --strictPort`,
+    port: PORT,
+    reuseExistingServer: false,
+  },
+})
