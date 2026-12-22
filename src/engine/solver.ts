@@ -1,4 +1,5 @@
 import { at } from './at.ts'
+import { countBits } from './bits.ts'
 import { type Board, boxOf, type CellValue, columnOf, type Digit, DIGITS, rowOf } from './board.ts'
 
 /** The order in which to try digits in a cell. */
@@ -99,10 +100,4 @@ function search(
 
   fillNext()
   return found
-}
-
-function countBits(mask: number): number {
-  let count = 0
-  for (let rest = mask; rest !== 0; rest &= rest - 1) count++
-  return count
 }
