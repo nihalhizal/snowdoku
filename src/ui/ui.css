@@ -154,7 +154,16 @@
     font-size: 17px;
     font-weight: 800;
     line-height: 1.45;
-    text-shadow: 0 1px 6px var(--color-text-shadow);
+  }
+
+  /* On wide screens this text lies on the light part of the hills. */
+  .message,
+  .progress {
+    text-shadow:
+      0 0 2px var(--color-text-shadow),
+      0 0 5px var(--color-text-shadow),
+      0 0 10px var(--color-text-shadow),
+      0 0 18px var(--color-text-shadow);
   }
 
   .message > * {
@@ -470,7 +479,12 @@
       padding: 0 6px;
     }
 
+    .progress {
+      text-shadow: none;
+    }
+
     .message {
+      text-shadow: 0 1px 6px var(--color-text-shadow);
       min-height: 40px;
       font-size: 14px;
       line-height: 20px;

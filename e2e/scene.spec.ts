@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { PEERS } from '../src/engine/board.ts'
 import { GAME, openSavedGame } from './savedGame.ts'
+import { contrast, luminances } from './pixels.ts'
 
 /** A digit that is already in the row, column or box of the selected cell. */
 const CLASHING = String(
@@ -19,25 +20,8 @@ async function contrastInMiddle(page: Page, cell: Locator) {
       height: box.height * 0.2,
     },
   })
-  return page.evaluate(
-    async (source) => {
-      const bitmap = await createImageBitmap(await (await fetch(source)).blob())
-      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')
-      if (!context) throw new Error('No canvas')
-      context.drawImage(bitmap, 0, 0)
-      const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
-      const linear = (value = 0) =>
-        value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4
-      const light: number[] = []
-      for (let i = 0; i < data.length; i += 4) {
-        light.push(
-          0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]),
-        )
-      }
-      return (Math.max(...light) + 0.05) / (Math.min(...light) + 0.05)
-    },
-    `data:image/png;base64,${image.toString('base64')}`,
-  )
+  const light = await luminances(page, image)
+  return contrast(Math.max(...light), Math.min(...light))
 }
 
 test('the scene does not get in the way of the board', async ({ page }) => {
@@ -50,6 +34,37 @@ test('the scene does not get in the way of the board', async ({ page }) => {
     await expect(cell).toHaveAttribute('aria-selected', 'true')
   }
 })
+
+// axe skips text on top of a drawing.
+for (const [width, height] of [
+  [1280, 860],
+  [1920, 1080],
+  [844, 390],
+  [360, 640],
+] as const) {
+  test(`text on the landscape is readable at ${String(width)} x ${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openSavedGame(page)
+
+    for (const text of [page.getByRole('status'), page.locator('.progress')]) {
+      const drawn = await luminances(page, await text.screenshot())
+      const ink = Math.max(...drawn)
+      await text.evaluate((element) => {
+        element.style.color = 'transparent'
+      })
+      // What lies under the letters. The lowest few can come from a snowflake.
+      const under = (await luminances(page, await text.screenshot()))
+        .filter((light, i) => Math.abs(light - (drawn[i] ?? 0)) > 0.1)
+        .map((light) => contrast(ink, light))
+        .toSorted((a, b) => a - b)
+      expect(under.length).toBeGreaterThan(100)
+      expect(under[Math.floor(under.length * 0.05)]).toBeGreaterThan(4.5)
+    }
+  })
+}
 
 test('the snowman is happy when touched', async ({ page }) => {
   await page.goto('/')
