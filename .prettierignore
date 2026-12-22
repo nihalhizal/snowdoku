@@ -1,0 +1,7 @@
+dist
+coverage
+package-lock.json
+skills-lock.json
+docs/prototype
+.claude/skills
+.agents
