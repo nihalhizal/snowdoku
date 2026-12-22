@@ -15,6 +15,7 @@ export type Notice =
       kind:
         | 'welcome'
         | 'newGame'
+        | 'dailyReady'
         | 'clueLocked'
         | 'clearBeforeNotes'
         | 'corrected'
@@ -37,6 +38,8 @@ export interface GameState extends Snapshot {
   puzzle: Puzzle
   selected: number
   noteMode: boolean
+  /** The date of the daily puzzle, such as 2026-12-22, or null for any other game. */
+  daily: string | null
   past: readonly Snapshot[]
   future: readonly Snapshot[]
   notice: Notice | null
@@ -56,13 +59,22 @@ export type Action =
 
 const HISTORY_LIMIT = 200
 
-export function createGame(puzzle: Puzzle, notice: Notice = { kind: 'newGame' }): GameState {
+interface GameOptions {
+  notice?: Notice
+  daily?: string | null
+}
+
+export function createGame(
+  puzzle: Puzzle,
+  { notice = { kind: 'newGame' }, daily = null }: GameOptions = {},
+): GameState {
   return {
     puzzle,
     values: puzzle.puzzle,
     notes: puzzle.puzzle.map(() => 0),
     selected: Math.max(0, puzzle.puzzle.indexOf(0)),
     noteMode: false,
+    daily,
     past: [],
     future: [],
     notice,

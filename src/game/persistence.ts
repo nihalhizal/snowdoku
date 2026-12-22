@@ -8,7 +8,10 @@ const VERSION = 1
 const KEY = 'snowdoku:game'
 
 export function serializeGame(game: GameState): string {
-  return JSON.stringify({ version: VERSION, game: { ...game, notice: undefined, hint: undefined } })
+  return JSON.stringify({
+    version: VERSION,
+    game: { ...game, notice: undefined, hint: undefined },
+  })
 }
 
 /** Returns null unless the text is a complete, valid save. */
@@ -21,7 +24,13 @@ export function parseGame(text: string | null): GameState | null {
     return null
   }
   if (!isRecord(saved) || saved.version !== VERSION || !isGame(saved.game)) return null
-  return { ...saved.game, notice: { kind: 'welcome' }, hint: null }
+  return {
+    ...saved.game,
+    // Saves from before the daily puzzle do not have this field.
+    daily: saved.game.daily ?? null,
+    notice: { kind: 'welcome' },
+    hint: null,
+  }
 }
 
 /** Storage can be blocked or full. The game must stay playable without it. */
@@ -41,7 +50,11 @@ export function saveGame(game: GameState): void {
   }
 }
 
-function isGame(value: unknown): value is Omit<GameState, 'notice' | 'hint'> {
+type SavedGame = Omit<GameState, 'notice' | 'hint' | 'daily'> & {
+  daily?: string | null
+}
+
+function isGame(value: unknown): value is SavedGame {
   if (!isRecord(value) || !isPuzzle(value.puzzle)) return false
   const { puzzle } = value.puzzle
   const keepsClues = (snapshot: unknown) =>
@@ -52,6 +65,7 @@ function isGame(value: unknown): value is Omit<GameState, 'notice' | 'hint'> {
     keepsClues(value) &&
     isIntegerIn(value.selected, 0, CELL_COUNT - 1) &&
     typeof value.noteMode === 'boolean' &&
+    (value.daily === undefined || value.daily === null || typeof value.daily === 'string') &&
     Array.isArray(value.past) &&
     value.past.every(keepsClues) &&
     Array.isArray(value.future) &&

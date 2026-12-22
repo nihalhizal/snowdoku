@@ -23,7 +23,10 @@ let deliver: (puzzle: Puzzle) => Promise<void>
 beforeEach(() => {
   vi.useFakeTimers()
   let resolve: (puzzle: Puzzle) => void
-  const source = { take: () => new Promise<Puzzle>((done) => (resolve = done)) }
+  const source = {
+    take: () => new Promise<Puzzle>((done) => (resolve = done)),
+    takeDaily: () => new Promise<Puzzle>((done) => (resolve = done)),
+  }
   deliver = (puzzle) =>
     act(async () => {
       resolve(puzzle)

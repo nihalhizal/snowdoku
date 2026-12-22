@@ -1,6 +1,5 @@
 import type { Difficulty } from '../engine/difficulty.ts'
 import { generatePuzzle, type Puzzle } from '../engine/generator.ts'
-import { randomSeed } from './randomSeed.ts'
 
 export interface GenerateRequest {
   id: number
@@ -13,8 +12,8 @@ export interface GenerateResponse {
   puzzle: Puzzle
 }
 
-/** Generates random puzzles off the main thread. See docs/decisions/0002. */
-export function createWorkerGenerator(): (difficulty: Difficulty) => Promise<Puzzle> {
+/** Generates puzzles off the main thread. See docs/decisions/0002. */
+export function createWorkerGenerator(): (difficulty: Difficulty, seed: number) => Promise<Puzzle> {
   const worker = new Worker(new URL('./generator.worker.ts', import.meta.url), { type: 'module' })
   const waiting = new Map<number, { request: GenerateRequest; resolve: (puzzle: Puzzle) => void }>()
   let nextId = 0
@@ -34,11 +33,11 @@ export function createWorkerGenerator(): (difficulty: Difficulty) => Promise<Puz
     waiting.clear()
   })
 
-  return (difficulty) =>
+  return (difficulty, seed) =>
     new Promise((resolve) => {
-      const request = { id: nextId++, seed: randomSeed(), difficulty }
+      const request = { id: nextId++, seed, difficulty }
       if (failed) {
-        resolve(generatePuzzle(request.seed, difficulty))
+        resolve(generatePuzzle(seed, difficulty))
         return
       }
       waiting.set(request.id, { request, resolve })

@@ -9,7 +9,8 @@ import { createWorkerGenerator } from '../game/workerGenerator.ts'
 /** Continues the saved game, or starts an easy one, and saves every change. */
 export function createAppStore(): GameStore {
   // Easy puzzles take about 1 ms, so the first game does not wait for the worker.
-  const game = loadGame() ?? createGame(generatePuzzle(randomSeed(), 'easy'), { kind: 'welcome' })
+  const game =
+    loadGame() ?? createGame(generatePuzzle(randomSeed(), 'easy'), { notice: { kind: 'welcome' } })
   const store = createGameStore(game, createPuzzleSource(createWorkerGenerator()))
 
   store.subscribe((state, previous) => {
