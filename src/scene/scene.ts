@@ -22,6 +22,8 @@ interface Options {
   popDigit: (cell: number, delay: number) => void
   /** A snowball hit a digit. Not called when calm. */
   onImpact: () => void
+  /** The plow starts to clear a cell. Not called when calm. */
+  onSweep: () => void
   /** The player woke the snowman by touching him. */
   onWoken: () => void
 }
@@ -39,7 +41,10 @@ export interface Scene {
 }
 
 /** Draws the scene into `host`. It listens to the game but never changes it, and does not start by itself. */
-export function createScene(host: HTMLElement, { popDigit, onImpact, onWoken }: Options): Scene {
+export function createScene(
+  host: HTMLElement,
+  { popDigit, onImpact, onSweep, onWoken }: Options,
+): Scene {
   const clock = createClock()
   const { ledge, ground } = createSnow()
 
@@ -82,6 +87,9 @@ export function createScene(host: HTMLElement, { popDigit, onImpact, onWoken }: 
     marks,
     onImpact: () => {
       if (!clock.calm) onImpact()
+    },
+    onSweep: () => {
+      if (!clock.calm) onSweep()
     },
     popDigit: (cell, delay = 0) => {
       if (!clock.calm) popDigit(cell, delay)

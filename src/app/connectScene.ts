@@ -1,4 +1,4 @@
-import { isSolved, mistakesOf } from '../game/selectors.ts'
+import { completedBoxes, isSolved, mistakesOf } from '../game/selectors.ts'
 import { eventsBetween } from '../game/events.ts'
 import type { GameState } from '../game/game.ts'
 import type { GameStore } from '../game/store.ts'
@@ -6,6 +6,8 @@ import { cellCenter } from '../layout/stage.ts'
 import { runLoop } from '../scene/loop.ts'
 import { createScene } from '../scene/scene.ts'
 import type { SettingsStore } from '../settings/settings.ts'
+import { createSoundPlayer } from '../sound/player.ts'
+import type { Sound } from '../sound/sounds.ts'
 import { popDigit } from '../ui/popDigit.ts'
 
 /** Runs the scene in `host` and keeps it up to date with the game. Returns a stop function. */
@@ -14,11 +16,19 @@ export function connectScene(
   store: GameStore,
   settings: SettingsStore,
 ): () => void {
+  const player = createSoundPlayer()
+  const play = (sound: Sound) => {
+    if (settings.getState().settings.sound) player.play(sound)
+  }
   const scene = createScene(host, {
     popDigit,
     onImpact: () => {
+      play('impact')
       // Missing on iPhones.
       if (settings.getState().settings.vibration && 'vibrate' in navigator) navigator.vibrate(18)
+    },
+    onSweep: () => {
+      play('sweep')
     },
     onWoken: () => {
       store.getState().dispatch({ type: 'notify', notice: { kind: 'snowmanWoken' } })
@@ -29,7 +39,12 @@ export function connectScene(
   const follow = (game: GameState, previous: GameState | null) => {
     scene.lookAt(cellCenter(game.selected))
     scene.setMayDoze(mistakesOf(game).size === 0 && !isSolved(game))
-    for (const event of eventsBetween(previous, game)) scene.handle(event)
+    for (const event of eventsBetween(previous, game)) {
+      scene.handle(event)
+      if (event.type !== 'boxesChanged' || !previous) continue
+      if (event.boxes === 9) play('solved')
+      else if (event.boxes > completedBoxes(previous)) play('box')
+    }
   }
   stops.push(
     store.subscribe((state, previous) => {
@@ -37,12 +52,26 @@ export function connectScene(
     }),
   )
 
-  for (const type of ['pointerdown', 'keydown'] as const) {
-    window.addEventListener(type, scene.wake)
+  const onInput = () => {
+    scene.wake()
+    if (settings.getState().settings.sound) player.unlock()
+  }
+  // Some phones do not count the start of a touch as permission for sound, only its end.
+  for (const type of ['pointerdown', 'pointerup', 'keydown'] as const) {
+    window.addEventListener(type, onInput)
     stops.push(() => {
-      window.removeEventListener(type, scene.wake)
+      window.removeEventListener(type, onInput)
     })
   }
+  stops.push(
+    player.close,
+    settings.subscribe(({ settings: { sound } }, { settings: before }) => {
+      if (!sound || before.sound) return
+      // Turning sound on plays a sample.
+      player.unlock()
+      player.play('box')
+    }),
+  )
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const followMotion = () => {

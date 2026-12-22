@@ -75,3 +75,41 @@ test.describe('in English', () => {
     await expect(page.getByRole('button', { name: 'Hint' })).toBeVisible()
   })
 })
+
+test('sound is off until the player turns it on', async ({ page }) => {
+  await page.addInitScript(() => {
+    const started: string[] = []
+    Object.assign(window, { started })
+    window.AudioContext = class extends AudioContext {
+      override createOscillator() {
+        started.push(`tone ${this.state}`)
+        return super.createOscillator()
+      }
+      override createBufferSource() {
+        started.push(`noise ${this.state}`)
+        return super.createBufferSource()
+      }
+    }
+  })
+  const started = () =>
+    page.evaluate(() => [...(window as unknown as { started: string[] }).started])
+  await openSavedGame(page)
+  const digit = String(
+    PEERS[GAME.selected]?.map((peer) => GAME.values[peer]).find((value) => value !== 0),
+  )
+
+  await page.keyboard.press(digit)
+  await expect(page.locator('.clash')).toHaveCount(1)
+  expect(await started()).toEqual([])
+  await page.keyboard.press('Backspace')
+
+  await openSettings(page)
+  await page.getByRole('switch', { name: 'Ses' }).click()
+  // The sample is one bell: the note and its overtone.
+  expect(await started()).toHaveLength(2)
+  await page.keyboard.press('Escape')
+
+  await page.keyboard.press(digit)
+  await expect(page.locator('.clash')).toHaveCount(1)
+  expect((await started()).at(-1)).toBe('noise running')
+})

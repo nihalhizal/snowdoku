@@ -18,6 +18,7 @@ interface Options {
   /** Where the outlines of clashing digits are drawn. */
   marks: SVGGElement
   onImpact: () => void
+  onSweep: () => void
   /** Makes a digit jump out for a moment, after `delay` milliseconds. */
   popDigit: (cell: number, delay?: number) => void
 }
@@ -42,6 +43,7 @@ export function createDirector({
   rewards,
   marks,
   onImpact,
+  onSweep,
   popDigit,
 }: Options) {
   const troubles = new Map<number, Trouble>()
@@ -139,6 +141,7 @@ export function createDirector({
       },
       onArrive: () => {
         snowman.lookAt(center)
+        onSweep()
       },
       onSweep: cover.sweepTo,
       onDone: cover.remove,

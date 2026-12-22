@@ -7,6 +7,7 @@ export interface Settings {
   revealsWrong: boolean
   /** Holds the scene still, like the system's reduced motion setting. */
   calmScene: boolean
+  sound: boolean
   vibration: boolean
   /** Digits and letters work anywhere on the page, not only on the board (WCAG 2.1.4). */
   shortcuts: boolean
@@ -29,6 +30,7 @@ export function defaultSettings(languages: readonly string[]): Settings {
     language: known ?? 'en',
     revealsWrong: true,
     calmScene: false,
+    sound: false,
     vibration: true,
     shortcuts: true,
   }
@@ -50,6 +52,7 @@ export function parseSettings(text: string | null, defaults: Settings): Settings
     language: LANGUAGES.find((language) => language === saved.language) ?? defaults.language,
     revealsWrong: flag('revealsWrong'),
     calmScene: flag('calmScene'),
+    sound: flag('sound'),
     vibration: flag('vibration'),
     shortcuts: flag('shortcuts'),
   }

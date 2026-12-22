@@ -1,0 +1,60 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import type { Digit } from '../engine/board.ts'
+import { generatePuzzle } from '../engine/generator.ts'
+import { createGame } from '../game/game.ts'
+import { createGameStore, type GameStore } from '../game/store.ts'
+import { createSettingsStore, defaultSettings, type SettingsStore } from '../settings/settings.ts'
+import { connectScene } from './connectScene.ts'
+
+const player = vi.hoisted(() => ({ unlock: vi.fn(), play: vi.fn(), close: vi.fn() }))
+vi.mock('../sound/player.ts', () => ({ createSoundPlayer: () => player }))
+
+const PUZZLE = generatePuzzle(2026, 'easy')
+let store: GameStore
+let settings: SettingsStore
+let stop: () => void
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  const never = () => new Promise<never>(() => {})
+  store = createGameStore(createGame(PUZZLE), { take: never, takeDaily: never })
+  settings = createSettingsStore(defaultSettings(['tr']))
+  stop = connectScene(document.createElement('div'), store, settings)
+})
+afterEach(() => {
+  stop()
+})
+
+const sounds = () => player.play.mock.calls.map(([sound]) => sound as string)
+const solve = () => {
+  PUZZLE.solution.forEach((digit, cell) => {
+    if (PUZZLE.puzzle[cell] !== 0) return
+    store.getState().dispatch({ type: 'select', cell })
+    store.getState().dispatch({ type: 'enter', digit: digit as Digit })
+  })
+}
+
+test('is silent by default, and does not even ask for sound', () => {
+  window.dispatchEvent(new Event('pointerup'))
+  solve()
+  expect(player.unlock).not.toHaveBeenCalled()
+  expect(sounds()).toEqual([])
+})
+
+test('rings once for each box, and plays the melody instead for the last one', () => {
+  settings.getState().change({ sound: true })
+  // Turning sound on plays a sample.
+  expect(sounds()).toEqual(['box'])
+  player.play.mockClear()
+
+  solve()
+  expect(sounds()).toEqual([...Array<string>(8).fill('box'), 'solved'])
+})
+
+test('does not ring when a box is undone', () => {
+  settings.getState().change({ sound: true })
+  solve()
+  player.play.mockClear()
+  store.getState().dispatch({ type: 'undo' })
+  expect(sounds()).toEqual([])
+})

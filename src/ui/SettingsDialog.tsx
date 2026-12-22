@@ -46,6 +46,7 @@ export function SettingsDialog() {
         </div>
         <Switch name="revealsWrong" label={text.revealsWrong} detail={text.revealsWrongDetail} />
         <Switch name="calmScene" label={text.calmScene} detail={text.calmSceneDetail} />
+        <Switch name="sound" label={text.sound} detail={text.soundDetail} />
         {/* iPhones cannot vibrate from a web page. */}
         {'vibrate' in navigator && (
           <Switch name="vibration" label={text.vibration} detail={text.vibrationDetail} />

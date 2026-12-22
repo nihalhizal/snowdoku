@@ -104,6 +104,8 @@ export const tr = {
     revealsWrongDetail: 'Kapalıyken yalnızca başka bir sayıyla çakışanlar işaretlenir.',
     calmScene: 'Sahneyi sakinleştir',
     calmSceneDetail: 'Kar ve karakterler hareketsiz durur.',
+    sound: 'Ses',
+    soundDetail: 'Kartopu, kar aracı ve biten kutular için kısa sesler.',
     vibration: 'Titreşim',
     vibrationDetail: 'Kartopu çarpınca kısa bir dokunuş.',
     shortcuts: 'Klavye kısayolları her yerde',

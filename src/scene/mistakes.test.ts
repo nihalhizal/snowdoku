@@ -25,6 +25,7 @@ let scene: Scene
 let game: GameState
 const popDigit = vi.fn<(cell: number, delay: number) => void>()
 const onImpact = vi.fn()
+const onSweep = vi.fn()
 const poppedCells = () => popDigit.mock.calls.map(([cell]) => cell)
 
 /** Plays the action like the app does, then lets the scene run. */
@@ -65,8 +66,9 @@ const center = (cell: number) => [cellCenter(cell).x, cellCenter(cell).y]
 function open(calm = false) {
   popDigit.mockClear()
   onImpact.mockClear()
+  onSweep.mockClear()
   host = document.createElement('div')
-  scene = createScene(host, { popDigit, onImpact, onWoken: () => {} })
+  scene = createScene(host, { popDigit, onImpact, onSweep, onWoken: () => {} })
   scene.setCalm(calm)
   game = createGame(PUZZLE)
   for (const event of eventsBetween(null, game)) scene.handle(event)
@@ -290,11 +292,16 @@ test('whatever the player does and whenever, the scene ends up matching the boar
   )
 }, 30_000)
 
-test('each hit is felt once, and never when calm', () => {
+test('each hit and each sweep is reported once, and never when calm', () => {
   enter(5, 2000)
   expect(onImpact).toHaveBeenCalledTimes(1)
+  expect(onSweep).not.toHaveBeenCalled()
+  undo(3000)
+  expect(onSweep).toHaveBeenCalledTimes(1)
 
   open(true)
   enter(5, 2000)
+  undo(3000)
   expect(onImpact).not.toHaveBeenCalled()
+  expect(onSweep).not.toHaveBeenCalled()
 })

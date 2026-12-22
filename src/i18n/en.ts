@@ -79,6 +79,8 @@ export const en: Messages = {
     revealsWrongDetail: 'When off, only digits that clash with another one are marked.',
     calmScene: 'Calm the scene',
     calmSceneDetail: 'The snow and the characters hold still.',
+    sound: 'Sound',
+    soundDetail: 'Short sounds for snowballs, the plow and finished boxes.',
     vibration: 'Vibration',
     vibrationDetail: 'A short tap when a snowball hits.',
     shortcuts: 'Keyboard shortcuts everywhere',
