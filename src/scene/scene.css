@@ -35,6 +35,12 @@
     z-index: 1;
   }
 
+  .clash {
+    fill: none;
+    stroke: var(--color-bad);
+    stroke-width: 5;
+  }
+
   .snowman {
     pointer-events: auto;
     cursor: pointer;

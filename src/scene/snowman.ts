@@ -1,6 +1,7 @@
 import { BOARD_TOP, type Point } from '../layout/stage.ts'
 import type { Clock } from './clock.ts'
-import { lerp } from './math.ts'
+import { arch, easeInOut, easeOut, lerp } from './math.ts'
+import { play } from './play.ts'
 
 const DOZE_AFTER = 25_000
 const HEAD_HEIGHT = 128
@@ -17,8 +18,14 @@ export interface SnowmanPose {
   doze: number
   /** From -1 to 1, or twice that when asleep. */
   breath: number
-  eyes: 'open' | 'shut' | 'happy'
-  mouth: 'smile' | 'happy' | 'asleep'
+  eyes: 'open' | 'wide' | 'shut' | 'happy'
+  mouth: 'smile' | 'happy' | 'sad' | 'surprised' | 'asleep'
+  /** Angle of the throwing arm. Negative is up. */
+  arm: number
+  /** Angle of the body. */
+  lean: number
+  /** Size of the snowball in his hand, from 0 to 1. */
+  ball: number
 }
 
 export interface Snowman {
@@ -26,7 +33,14 @@ export interface Snowman {
   lookAt: (point: Point) => void
   /** Reports player input: wakes him up, or postpones the next doze. */
   wake: () => void
-  poke: () => void
+  /** Returns whether this woke him up. */
+  poke: () => boolean
+  /**
+   * Winds up and throws. `release` gets the point where the ball leaves his hand.
+   * Throws asked for during one windup leave together. Returns a function that cancels.
+   */
+  throwAt: (target: Point, release: (hand: Point) => void) => () => void
+  shakeHead: () => void
   setMayDoze: (mayDoze: boolean) => void
   advance: (ms: number) => void
   pose: () => SnowmanPose
@@ -38,15 +52,24 @@ export function createSnowman(clock: Clock): Snowman {
   let mayDoze = true
   let lastInput = clock.now
   let happyUntil = 0
+  let sadUntil = 0
 
   let doze = 0
   let hop = 0
   let squash = 0
+  let arm = 0
+  let lean = 0
+  let shake = 0
+  let ball = 0
+  let startled = false
+  const waiting = new Set<{ release: (hand: Point) => void }>()
   let look: Point = { x: 0, y: 0 }
   let target: Point = look
 
   let cancelDoze = () => {}
   let cancelHop = () => {}
+  let cancelArm = () => {}
+  let cancelShake = () => {}
 
   function moveDozeTo(end: number, duration: number) {
     const start = doze
@@ -75,20 +98,94 @@ export function createSnowman(clock: Clock): Snowman {
     lastInput = clock.now
     if (state === 'awake') return
     state = 'awake'
-    if (doze > 0.5) hopAlong(240, (p) => Math.sin(p * Math.PI) * 16)
+    if (doze > 0.5) hopAlong(240, (p) => arch(p) * 16)
     moveDozeTo(0, 240)
+  }
+
+  function lookAt(point: Point) {
+    const dx = point.x - x
+    const dy = point.y - (BOARD_TOP - HEAD_HEIGHT)
+    const distance = Math.hypot(dx, dy) || 1
+    target = { x: dx / distance, y: dy / distance }
+  }
+
+  function windUp() {
+    hopAlong(260, (p) => arch(p) * 20)
+    startled = true
+    cancelArm()
+    const start = { arm, lean }
+    cancelArm = play(clock, [
+      () => ({ duration: 140, onProgress: () => {} }),
+      () => ({
+        duration: 300,
+        onProgress: (p) => {
+          arm = lerp(start.arm, -75, easeOut(p))
+          lean = lerp(start.lean, 0, p)
+          ball = p
+          if (p === 1) letGo()
+        },
+      }),
+      () => ({
+        duration: 130,
+        onProgress: (p) => {
+          arm = lerp(-75, 35, p)
+          lean = lerp(0, target.x < 0 ? -9 : 9, p)
+        },
+      }),
+      () => relax(420),
+    ])
+  }
+
+  function letGo() {
+    const throws = [...waiting]
+    waiting.clear()
+    ball = 0
+    startled = false
+    for (const { release } of throws) release({ x: x + 40, y: BOARD_TOP - 150 })
+  }
+
+  function relax(duration: number) {
+    const start = { arm, lean }
+    return {
+      duration,
+      onProgress: (p: number) => {
+        arm = lerp(start.arm, 0, easeInOut(p))
+        lean = lerp(start.lean, 0, p)
+      },
+    }
   }
 
   return {
     x,
-    lookAt(point) {
-      const dx = point.x - x
-      const dy = point.y - (BOARD_TOP - HEAD_HEIGHT)
-      const distance = Math.hypot(dx, dy) || 1
-      target = { x: dx / distance, y: dy / distance }
-    },
+    lookAt,
     wake,
+    throwAt(point, release) {
+      wake()
+      happyUntil = sadUntil = 0
+      lookAt(point)
+      const request = { release }
+      waiting.add(request)
+      if (waiting.size === 1) windUp()
+      return () => {
+        if (!waiting.delete(request) || waiting.size > 0) return
+        ball = 0
+        startled = false
+        cancelArm()
+        cancelArm = play(clock, [() => relax(200)])
+      }
+    },
+    shakeHead() {
+      wake()
+      happyUntil = 0
+      sadUntil = clock.now + 700
+      const start = shake
+      cancelShake()
+      cancelShake = clock.tween(700, (p) => {
+        shake = (start + Math.sin(p * Math.PI * 4) * 7) * (1 - p)
+      })
+    },
     poke() {
+      const wasAsleep = doze > 0.5
       wake()
       happyUntil = clock.now + 1100
       hopAlong(
@@ -96,6 +193,7 @@ export function createSnowman(clock: Clock): Snowman {
         (p) => Math.abs(Math.sin(p * Math.PI * 2)) * 18,
         (p) => Math.sin(p * Math.PI * 4) * 0.05 * (1 - p),
       )
+      return wasAsleep
     },
     setMayDoze(value) {
       mayDoze = value
@@ -111,7 +209,8 @@ export function createSnowman(clock: Clock): Snowman {
     pose() {
       const { now, calm } = clock
       const asleep = doze > ASLEEP
-      const happy = !asleep && now < happyUntil
+      const sad = now < sadUntil
+      const happy = !startled && !asleep && !sad && now < happyUntil
       const blinking = !calm && now % 3700 < 130
       return {
         hop,
@@ -119,8 +218,11 @@ export function createSnowman(clock: Clock): Snowman {
         look,
         doze,
         breath: calm ? 0 : Math.sin(now / (doze > 0.5 ? 900 : 620)) * (1 + doze),
-        eyes: asleep || blinking ? 'shut' : happy ? 'happy' : 'open',
-        mouth: asleep ? 'asleep' : happy ? 'happy' : 'smile',
+        eyes: asleep || blinking ? 'shut' : startled ? 'wide' : happy ? 'happy' : 'open',
+        mouth: startled ? 'surprised' : asleep ? 'asleep' : sad ? 'sad' : happy ? 'happy' : 'smile',
+        arm,
+        lean: lean + shake,
+        ball,
       }
     },
   }

@@ -9,7 +9,7 @@ import { cellId } from './focusCell.ts'
 import { useGame } from './useGame.ts'
 
 export function Cell({ cell }: { cell: number }) {
-  const { value, notes, clue, highlight, mistake, clash } = useGame(
+  const { value, notes, clue, highlight, mistake } = useGame(
     useShallow(({ game }) => viewOf(game, cell)),
   )
   const dispatch = useGame((state) => state.dispatch)
@@ -36,7 +36,6 @@ export function Cell({ cell }: { cell: number }) {
         mistake,
       })}
       data-highlight={highlight}
-      data-clash={clash || undefined}
       onPointerDown={select}
       onFocus={select}
     >
@@ -54,14 +53,12 @@ const noteArea = (digit: number) =>
   `${String(Math.ceil(digit / 3))} / ${String(((digit - 1) % 3) + 1)}`
 
 function viewOf(game: GameState, cell: number) {
-  const mistakes = mistakesOf(game)
   return {
     value: at(game.values, cell),
     notes: at(game.notes, cell),
     clue: isClue(game, cell),
     highlight: highlightOf(game, cell),
-    mistake: mistakes.has(cell),
-    clash: [...mistakes.values()].some((item) => item.kind === 'conflict' && item.cell === cell),
+    mistake: mistakesOf(game).has(cell),
   }
 }
 

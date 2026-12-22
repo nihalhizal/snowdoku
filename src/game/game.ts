@@ -15,6 +15,7 @@ export type Notice =
         | 'clearBeforeNotes'
         | 'corrected'
         | 'mistakeErased'
+        | 'snowmanWoken'
         | 'boxCompleted'
         | 'solved'
     }
@@ -42,6 +43,7 @@ export type Action =
   | { type: 'enter'; digit: Digit }
   | { type: 'erase' }
   | { type: 'toggleNoteMode' }
+  | { type: 'notify'; notice: Notice }
   | { type: 'undo' }
   | { type: 'redo' }
 
@@ -72,6 +74,8 @@ export function reduce(game: GameState, action: Action): GameState {
     }
     case 'toggleNoteMode':
       return { ...game, noteMode: !game.noteMode }
+    case 'notify':
+      return { ...game, notice: action.notice }
     default:
       return isSolved(game) ? game : edit(game, action)
   }

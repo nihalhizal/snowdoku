@@ -11,7 +11,7 @@ function run(ms: number) {
 
 beforeEach(() => {
   host = document.createElement('div')
-  scene = createScene(host)
+  scene = createScene(host, { onHit: () => {}, onWoken: () => {} })
   scene.lookAt(cellCenter(40))
 })
 

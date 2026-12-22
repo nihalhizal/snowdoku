@@ -42,12 +42,13 @@ export const tr = {
   allDone: 'Hepsi tamam',
 
   notice: {
-    welcome: 'Bir hücre seç ve sayı yaz.',
+    welcome: 'Bir hücre seç ve sayı yaz. Yanlış yazarsan kardan adam sana gösterir.',
     newGame: 'Yeni bulmaca hazır. İyi oyunlar!',
     clueLocked: 'Bu sayı bulmacayla geldi, değiştirilemez.',
     clearBeforeNotes: 'Not yazmak için önce hücreyi boşalt.',
-    corrected: 'Doğrusu buymuş.',
-    mistakeErased: 'Silindi.',
+    corrected: 'Doğrusu buymuş. Araç karı temizliyor.',
+    mistakeErased: 'Silindi. Araç karı temizliyor.',
+    snowmanWoken: 'Uyandı!',
     boxCompleted: 'Kutu bitti!',
     solved: 'Bulmaca bitti!',
     wrong: (digit: Digit) =>

@@ -31,11 +31,11 @@ export function createPlowView(plow: Plow, clock: Clock) {
   return {
     element,
     draw() {
-      const { x, y, direction, pile: size, spin } = plow.pose()
+      const { x, y, direction, tilt, squash, pile: size, spin } = plow.pose()
       draw(
         element,
         'transform',
-        `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${String(direction * SCALE)} ${String(SCALE)})`,
+        `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(tilt * direction).toFixed(2)}) scale(${(direction * SCALE * (1 + squash)).toFixed(4)} ${(SCALE * (1 - squash)).toFixed(4)})`,
       )
       for (const spoke of spokes) draw(spoke, 'transform', `rotate(${spin.toFixed(1)})`)
       const bob = clock.calm ? 0 : Math.sin(clock.now / 170) * 1.2

@@ -1,17 +1,29 @@
 import { createRng } from '../engine/rng.ts'
+import type { GameEvent } from '../game/events.ts'
 import { BOARD_TOP, FLOOR, type Point, STAGE_HEIGHT, STAGE_WIDTH } from '../layout/stage.ts'
 import { createBackdrop } from './backdrop.ts'
 import { createClock } from './clock.ts'
-import { createParticles } from './particles.ts'
+import { createCovers } from './covers.ts'
+import { createDirector } from './director.ts'
+import { createParticles, type Puff } from './particles.ts'
 import { createPlow } from './plow.ts'
 import { createPlowView } from './plowView.ts'
+import { createLauncher } from './snowball.ts'
 import { createSnowfall } from './snowfall.ts'
 import { createSnowfield } from './snowfield.ts'
 import { createSnowman } from './snowman.ts'
 import { createSnowmanView } from './snowmanView.ts'
 import { draw, svgElement } from './svg.ts'
 
+interface Options {
+  /** A snowball hit the digit in this cell. Not called when calm. */
+  onHit: (cell: number) => void
+  /** The player woke the snowman by touching him. */
+  onWoken: () => void
+}
+
 export interface Scene {
+  handle: (event: GameEvent) => void
   lookAt: (point: Point) => void
   /** Reports player input, so the snowman stays awake. */
   wake: () => void
@@ -22,8 +34,8 @@ export interface Scene {
   destroy: () => void
 }
 
-/** Draws the scene into `host`. It knows nothing about the game and does not start by itself. */
-export function createScene(host: HTMLElement): Scene {
+/** Draws the scene into `host`. It listens to the game but never changes it, and does not start by itself. */
+export function createScene(host: HTMLElement, { onHit, onWoken }: Options): Scene {
   const clock = createClock()
   const { ledge, ground } = createSnow()
 
@@ -43,13 +55,40 @@ export function createScene(host: HTMLElement): Scene {
   })
   const loose = svgElement('g')
   const particles = createParticles(loose)
+  const puff: Puff = (options) => {
+    if (!clock.calm) particles.puff(options)
+  }
+  const covers = svgElement('g')
+  const marks = svgElement('g')
+  const flying = svgElement('g')
 
   const snowman = createSnowman(clock)
-  const plow = createPlow({ clock, snow: ground, puff: particles.puff })
-  const snowmanView = createSnowmanView(snowman, clock)
+  const plow = createPlow({ clock, snow: ground, puff })
+  const snowmanView = createSnowmanView(snowman, clock, onWoken)
   const plowView = createPlowView(plow, clock)
 
-  front.append(ledgeSnow, groundEdge, groundSnow, snowmanView.element, plowView.element, loose)
+  const director = createDirector({
+    snowman,
+    plow,
+    covers: createCovers(covers, clock, puff),
+    launch: createLauncher(flying, clock, puff),
+    marks,
+    onHit: (cell) => {
+      if (!clock.calm) onHit(cell)
+    },
+  })
+
+  front.append(
+    covers,
+    marks,
+    ledgeSnow,
+    groundEdge,
+    groundSnow,
+    snowmanView.element,
+    plowView.element,
+    flying,
+    loose,
+  )
   host.append(backdrop.element, snowfall.element, front)
 
   function drawAll() {
@@ -62,6 +101,7 @@ export function createScene(host: HTMLElement): Scene {
   drawAll()
 
   return {
+    handle: director.handle,
     lookAt: snowman.lookAt,
     wake: snowman.wake,
     setMayDoze: snowman.setMayDoze,

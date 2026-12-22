@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { FLOOR } from '../layout/stage.ts'
+import { cellCenter, FLOOR } from '../layout/stage.ts'
 import { type Clock, createClock } from './clock.ts'
 import { createPlow, type Plow } from './plow.ts'
 import { createSnowfield } from './snowfield.ts'
@@ -74,4 +74,31 @@ describe('idle plow', () => {
     expect(plow.pose()).toEqual(before)
     expect(snow.heights.every((height) => height === 20)).toBe(true)
   })
+})
+
+test('sent home at any moment, it continues from where it is', () => {
+  const nothing = () => {}
+  const job = {
+    center: cellCenter(20),
+    onStart: nothing,
+    onArrive: nothing,
+    onSweep: nothing,
+    onDone: nothing,
+  }
+  for (let frames = 1; frames < 130; frames += 4) {
+    clock = createClock()
+    plow = createPlow({ clock, snow: makeSnow(), puff })
+    plow.enqueue(job)
+    for (let frame = 0; frame < frames; frame++) step()
+
+    const before = plow.pose()
+    plow.abandon()
+    step()
+    const after = plow.pose()
+
+    expect(Math.abs(after.x - before.x)).toBeLessThan(10)
+    expect(Math.abs(after.y - before.y)).toBeLessThan(10)
+    expect(Math.abs(after.tilt - before.tilt)).toBeLessThan(3)
+    expect(Math.abs(after.squash - before.squash)).toBeLessThan(0.06)
+  }
 })

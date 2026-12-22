@@ -8,7 +8,7 @@ const ARTWORK = `
   <ellipse cx="0" cy="-2" rx="66" ry="8" fill="#5963bb" opacity=".35"/>
   <g data-part="left-arm"><path d="M0 0L-46-26M-34-19l-4-18M-40-22l-20 2" stroke="#6b4038" stroke-width="7" stroke-linecap="round" fill="none"/></g>
   <ellipse cx="0" cy="-52" rx="64" ry="55" fill="url(#scene-snowball)"/>
-  <g data-part="right-arm"><path d="M0 0L48-24M36-18l6-18M42-21l20 4" stroke="#6b4038" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+  <g data-part="right-arm"><path d="M0 0L48-24M36-18l6-18M42-21l20 4" stroke="#6b4038" stroke-width="7" stroke-linecap="round" fill="none"/><circle data-part="ball" cx="58" cy="-34" r="0" fill="#fff"/></g>
   <g data-part="head">
     <circle r="43" fill="url(#scene-snowball)"/>
     <g data-part="face">
@@ -23,13 +23,17 @@ const ARTWORK = `
 const MOUTHS: Record<SnowmanPose['mouth'], string> = {
   smile: 'M-10 18q12 9 24 0',
   happy: 'M-13 16q15 17 30 0',
+  sad: 'M-9 24q11-9 22 0',
+  surprised: 'M-3 21a5 6 0 1 0 10 0a5 6 0 1 0-10 0',
   asleep: 'M-3 21q5 3 10 0',
 }
 
-export function createSnowmanView(snowman: Snowman, clock: Clock) {
+export function createSnowmanView(snowman: Snowman, clock: Clock, onWoken: () => void) {
   const element = svgElement('g')
   const body = svgGroup(ARTWORK, 'snowman')
-  body.addEventListener('pointerdown', snowman.poke)
+  body.addEventListener('pointerdown', () => {
+    if (snowman.poke()) onWoken()
+  })
 
   const sleep = svgElement('g', { fill: '#fff', 'font-weight': 800 })
   const letters = [0, 1, 2].map(() => {
@@ -47,6 +51,7 @@ export function createSnowmanView(snowman: Snowman, clock: Clock) {
   const mouth = part(body, 'mouth')
   const leftArm = part(body, 'left-arm')
   const rightArm = part(body, 'right-arm')
+  const ball = part(body, 'ball')
 
   function drawSleep(asleep: boolean) {
     show(sleep, asleep)
@@ -65,12 +70,13 @@ export function createSnowmanView(snowman: Snowman, clock: Clock) {
     draw() {
       const pose = snowman.pose()
       const { look, doze, breath } = pose
+      const wide = pose.eyes === 'wide'
       const cheer = pose.mouth === 'happy' ? 38 : 0
 
       draw(
         body,
         'transform',
-        `translate(${String(snowman.x)} ${(BOARD_TOP - 8 - pose.hop).toFixed(2)}) scale(${(1 + pose.squash - breath * 0.006).toFixed(4)} ${(1 - pose.squash + breath * 0.01).toFixed(4)})`,
+        `translate(${String(snowman.x)} ${(BOARD_TOP - 8 - pose.hop).toFixed(2)}) rotate(${pose.lean.toFixed(2)}) scale(${(1 + pose.squash - breath * 0.006).toFixed(4)} ${(1 - pose.squash + breath * 0.01).toFixed(4)})`,
       )
       draw(
         head,
@@ -80,11 +86,18 @@ export function createSnowmanView(snowman: Snowman, clock: Clock) {
       draw(face, 'transform', `translate(${(look.x * 8).toFixed(2)} ${(look.y * 5).toFixed(2)})`)
 
       const armAngle = doze * 38 + breath * 2 - cheer
-      draw(rightArm, 'transform', `translate(50 -66) rotate(${armAngle.toFixed(2)})`)
-      draw(leftArm, 'transform', `translate(-50 -66) rotate(${(-armAngle).toFixed(2)})`)
+      draw(rightArm, 'transform', `translate(50 -66) rotate(${(armAngle + pose.arm).toFixed(2)})`)
+      draw(
+        leftArm,
+        'transform',
+        `translate(-50 -66) rotate(${(-armAngle - (wide ? 28 : 0)).toFixed(2)})`,
+      )
+      draw(ball, 'r', (pose.ball * 13).toFixed(1))
 
-      show(eyes, pose.eyes === 'open')
-      show(lids, pose.eyes !== 'open')
+      const eyesOpen = wide || pose.eyes === 'open'
+      show(eyes, eyesOpen)
+      draw(eyes, 'transform', wide ? 'translate(1 -5) scale(1.28) translate(-1 5)' : '')
+      show(lids, !eyesOpen)
       // Happy eyes are the closed lids, upside down.
       draw(lids, 'transform', pose.eyes === 'happy' ? 'translate(0 -9) scale(1 -1)' : '')
       draw(mouth, 'd', MOUTHS[pose.mouth])

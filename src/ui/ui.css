@@ -104,8 +104,7 @@
     color: var(--color-bad);
   }
 
-  .cell[aria-invalid='true']::before,
-  .cell[data-clash]::before {
+  .cell[aria-invalid='true']::before {
     outline-color: var(--color-bad);
   }
 
