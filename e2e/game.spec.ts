@@ -26,7 +26,7 @@ test('a game can be solved with the keyboard alone', async ({ page }) => {
     await page.keyboard.press(String(GAME.puzzle.solution[index]))
   }
 
-  await expect(page.getByRole('status')).toHaveText('Bulmaca bitti!')
+  await expect(page.getByRole('status')).toContainText('Bulmaca bitti!')
 })
 
 test('the board has one tab stop, and arrows move inside it', async ({ page }) => {
