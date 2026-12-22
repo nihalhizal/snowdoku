@@ -113,6 +113,11 @@
     outline-color: var(--color-warm);
   }
 
+  /* Always dark, so that the red digit stays readable under the snow. */
+  .cell[aria-invalid='true']::before {
+    background: var(--color-cell);
+  }
+
   .cell-digit {
     position: relative;
     grid-area: 1 / 1 / -1 / -1;
