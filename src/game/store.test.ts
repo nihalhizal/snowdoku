@@ -55,10 +55,10 @@ test('when several games are requested, only the last one starts', async () => {
   expect(store.getState()).toMatchObject({ preparing: false, game: { puzzle: third } })
 })
 
-test('remembers the date of a daily puzzle', async () => {
+test('remembers the date of a daily puzzle, and keeps the setting about wrong digits', async () => {
   vi.useFakeTimers({ now: new Date(2026, 11, 22, 9) })
   const source = manualSource()
-  const store = createGameStore(createGame(first), source)
+  const store = createGameStore(createGame(first, { revealsWrong: false }), source)
 
   const started = store.getState().newGame('daily')
   await source.deliver(0, second)
@@ -67,6 +67,7 @@ test('remembers the date of a daily puzzle', async () => {
 
   expect(store.getState().game).toMatchObject({
     daily: '2026-12-22',
+    revealsWrong: false,
     notice: { kind: 'dailyReady' },
   })
 })

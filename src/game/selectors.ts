@@ -27,7 +27,12 @@ const isRight = (game: GameState, cell: number) => game.values[cell] === game.pu
 
 export const isSolved = (game: GameState) => game.values.every((_, cell) => isRight(game, cell))
 
-const isComplete = (game: GameState, unit: Unit) => unit.cells.every((cell) => isRight(game, cell))
+const isComplete = (game: GameState, unit: Unit) =>
+  unit.cells.every((cell) => isAccepted(game, cell))
+
+/** Holds a digit that nothing shown to the player speaks against. */
+const isAccepted = (game: GameState, cell: number) =>
+  game.values[cell] !== 0 && !mistakesOf(game).has(cell)
 
 export const completedBoxes = (game: GameState) =>
   BOXES.filter((box) => isComplete(game, box)).length
@@ -36,15 +41,27 @@ export const completedLines = (game: GameState) => LINES.filter((line) => isComp
 
 export const notesAt = (game: GameState, cell: number) => digitsIn(at(game.notes, cell))
 
-/** How many of `digit` are still to be placed. Digits in the wrong cell do not count. */
+/** How many of `digit` are still to be placed. Digits shown as mistakes do not count. */
 export const remainingOf = (game: GameState, digit: Digit) =>
-  game.puzzle.solution.filter((value, cell) => value === digit && game.values[cell] !== digit)
-    .length
+  9 - game.values.filter((value, cell) => value === digit && isAccepted(game, cell)).length
+
+/** The cell of a wrong digit that the player has not been told about. */
+export function hiddenMistake(game: GameState): number | undefined {
+  const mistakes = mistakesOf(game)
+  return [...game.values.keys()].find(
+    (cell) => game.values[cell] !== 0 && !isRight(game, cell) && !mistakes.has(cell),
+  )
+}
 
 /** Every cell asks for this on every change, so it is computed once per board. */
-const cache = new WeakMap<Board, Mistakes>()
+const caches = { all: new WeakMap<Board, Mistakes>(), clashing: new WeakMap<Board, Mistakes>() }
 
+/**
+ * The mistakes shown to the player. A wrong digit that clashes with nothing gives a hint,
+ * so it is left out when the player does not want that.
+ */
 export function mistakesOf(game: GameState): Mistakes {
+  const cache = game.revealsWrong ? caches.all : caches.clashing
   const cached = cache.get(game.values)
   if (cached) return cached
 
@@ -53,6 +70,7 @@ export function mistakesOf(game: GameState): Mistakes {
     if (digit === 0 || isRight(game, cell)) continue
     const same = at(PEERS, cell).filter((peer) => game.values[peer] === digit)
     // Point at a right digit when there is one: that is the one to trust.
+    if (same.length === 0 && !game.revealsWrong) continue
     const clash = same.find((peer) => isRight(game, peer)) ?? same[0]
     mistakes.set(
       cell,

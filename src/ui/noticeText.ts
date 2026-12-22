@@ -17,6 +17,8 @@ export function noticeText(notice: Notice | null): string {
       return tr.notice.wrong(notice.digit)
     case 'boxCompleted':
       return tr.notice.boxCompleted(notice.boxes)
+    case 'hiddenMistake':
+      return tr.notice.hiddenMistake(notice.box + 1)
     case 'hint':
       return hintText(notice.hint)
     default:

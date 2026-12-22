@@ -1,9 +1,16 @@
 import { at } from '../engine/at.ts'
 import { bitOf } from '../engine/bits.ts'
-import { type Board, columnOf, type Digit, PEERS, rowOf } from '../engine/board.ts'
+import { type Board, boxOf, columnOf, type Digit, PEERS, rowOf } from '../engine/board.ts'
 import type { Puzzle } from '../engine/generator.ts'
 import { currentStep, type Hint, nextHint } from './hint.ts'
-import { completedBoxes, isClue, isSolved, type Mistake, mistakesOf } from './selectors.ts'
+import {
+  completedBoxes,
+  hiddenMistake,
+  isClue,
+  isSolved,
+  type Mistake,
+  mistakesOf,
+} from './selectors.ts'
 
 /** Something to tell the player, as data. The UI turns it into text. */
 export type Notice =
@@ -11,6 +18,7 @@ export type Notice =
   /** `boxes` is the number of boxes completed so far. */
   | { kind: 'boxCompleted'; boxes: number }
   | { kind: 'hint'; hint: Hint }
+  | { kind: 'hiddenMistake'; box: number }
   | {
       kind:
         | 'welcome'
@@ -20,6 +28,7 @@ export type Notice =
         | 'clearBeforeNotes'
         | 'corrected'
         | 'mistakeErased'
+        | 'clashGone'
         | 'snowmanWoken'
         | 'mistakesFirst'
         | 'noHint'
@@ -38,6 +47,8 @@ export interface GameState extends Snapshot {
   puzzle: Puzzle
   selected: number
   noteMode: boolean
+  /** Follows a setting: whether wrong digits that clash with nothing are shown as mistakes. */
+  revealsWrong: boolean
   /** The date of the daily puzzle, such as 2026-12-22, or null for any other game. */
   daily: string | null
   past: readonly Snapshot[]
@@ -53,6 +64,7 @@ export type Action =
   | { type: 'erase' }
   | { type: 'toggleNoteMode' }
   | { type: 'notify'; notice: Notice }
+  | { type: 'revealWrong'; value: boolean }
   | { type: 'hint' }
   | { type: 'undo' }
   | { type: 'redo' }
@@ -61,12 +73,13 @@ const HISTORY_LIMIT = 200
 
 interface GameOptions {
   notice?: Notice
+  revealsWrong?: boolean
   daily?: string | null
 }
 
 export function createGame(
   puzzle: Puzzle,
-  { notice = { kind: 'newGame' }, daily = null }: GameOptions = {},
+  { notice = { kind: 'newGame' }, revealsWrong = true, daily = null }: GameOptions = {},
 ): GameState {
   return {
     puzzle,
@@ -74,6 +87,7 @@ export function createGame(
     notes: puzzle.puzzle.map(() => 0),
     selected: Math.max(0, puzzle.puzzle.indexOf(0)),
     noteMode: false,
+    revealsWrong,
     daily,
     past: [],
     future: [],
@@ -96,6 +110,13 @@ export function reduce(game: GameState, action: Action): GameState {
       return { ...game, noteMode: !game.noteMode }
     case 'notify':
       return { ...game, notice: action.notice }
+    case 'revealWrong':
+      if (action.value === game.revealsWrong) return game
+      return {
+        ...game,
+        revealsWrong: action.value,
+        notice: game.notice?.kind === 'wrong' ? null : game.notice,
+      }
     default:
       return isSolved(game) ? game : edit(game, action)
   }
@@ -137,6 +158,11 @@ function showHint(game: GameState): GameState {
   if (mistaken !== undefined) {
     return { ...game, selected: mistaken, notice: { kind: 'mistakesFirst' } }
   }
+  // Reasoning from a wrong digit leads nowhere. Asking for a hint is asking to be told.
+  const hidden = hiddenMistake(game)
+  if (hidden !== undefined) {
+    return { ...game, notice: { kind: 'hiddenMistake', box: boxOf(hidden) } }
+  }
   const hint = nextHint(game.hint, game.values)
   if (!hint) return { ...game, notice: { kind: 'noHint' } }
 
@@ -153,11 +179,12 @@ function enter(game: GameState, digit: Digit): GameState {
   const cell = game.selected
   if (game.values[cell] === digit) return game
 
+  const values = replace(game.values, cell, digit)
   const notes = replace(game.notes, cell, 0)
-  if (game.puzzle.solution[cell] === digit) {
+  if (!mistakesOf({ ...game, values }).has(cell)) {
     for (const peer of at(PEERS, cell)) notes[peer] = at(notes, peer) & ~bitOf(digit)
   }
-  return record(game, { values: replace(game.values, cell, digit), notes })
+  return record(game, { values, notes })
 }
 
 function erase(game: GameState): GameState {
@@ -210,12 +237,13 @@ function noticeFor(before: GameState, after: GameState): Notice | null {
   const old = mistakesOf(before)
   const current = mistakesOf(after)
   for (const [cell, mistake] of current) {
-    if (before.values[cell] !== mistake.digit) return mistake
+    if (old.get(cell)?.digit !== mistake.digit) return mistake
   }
   const boxes = completedBoxes(after)
   if (boxes > completedBoxes(before)) return { kind: 'boxCompleted', boxes }
   for (const cell of old.keys()) {
     if (!current.has(cell)) {
+      if (after.values[cell] === before.values[cell]) return { kind: 'clashGone' }
       return { kind: after.values[cell] === 0 ? 'mistakeErased' : 'corrected' }
     }
   }

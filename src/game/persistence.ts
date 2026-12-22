@@ -10,7 +10,7 @@ const KEY = 'snowdoku:game'
 export function serializeGame(game: GameState): string {
   return JSON.stringify({
     version: VERSION,
-    game: { ...game, notice: undefined, hint: undefined },
+    game: { ...game, notice: undefined, hint: undefined, revealsWrong: undefined },
   })
 }
 
@@ -28,6 +28,7 @@ export function parseGame(text: string | null): GameState | null {
     ...saved.game,
     // Saves from before the daily puzzle do not have this field.
     daily: saved.game.daily ?? null,
+    revealsWrong: true,
     notice: { kind: 'welcome' },
     hint: null,
   }
@@ -50,7 +51,7 @@ export function saveGame(game: GameState): void {
   }
 }
 
-type SavedGame = Omit<GameState, 'notice' | 'hint' | 'daily'> & {
+type SavedGame = Omit<GameState, 'notice' | 'hint' | 'revealsWrong' | 'daily'> & {
   daily?: string | null
 }
 

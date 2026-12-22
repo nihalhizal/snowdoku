@@ -27,7 +27,7 @@ export function eventsBetween(before: GameState | null, after: GameState): GameE
   if (after.hint && after.hint !== before.hint && !after.hint.explained) {
     events.push({ type: 'hinted', cells: hintedCells(after.hint) })
   }
-  if (before.values === after.values) return events
+  if (before.values === after.values && before.revealsWrong === after.revealsWrong) return events
 
   const old = mistakesOf(before)
   for (const cell of old.keys()) {

@@ -108,12 +108,15 @@ export const tr = {
     clearBeforeNotes: 'Not yazmak için önce hücreyi boşalt.',
     corrected: 'Doğrusu buymuş. Araç karı temizliyor.',
     mistakeErased: 'Silindi. Araç karı temizliyor.',
+    clashGone: 'Artık çakışan bir şey yok. Araç karı temizliyor.',
     snowmanWoken: 'Uyandı!',
     mistakesFirst: 'Önce karlı hücreyi düzelt, sonra ipucu vereyim.',
     noHint: 'Burada daha ileri bir teknik gerekiyor. Onu ben de bilmiyorum.',
     boxCompleted: (boxes: number) =>
       `Kutu bitti! Kardan adam ${GIFTS[boxes - 1] ?? 'bir parça'} kazandı.`,
     solved: 'Bulmaca bitti! Kulübenin ışıkları yandı, kardan adamın da bir arkadaşı oldu.',
+    hiddenMistake: (box: number) =>
+      `Kardan adam ${String(box)}. kutuda yanlış bir sayı görüyor. Önce onu düzelt.`,
     wrong: (digit: Digit) =>
       `${String(digit)} burada kimseyle çakışmıyor ama bu hücreye ait değil.`,
     conflict: (digit: Digit, unit: Unit['kind'], row: number, column: number) =>

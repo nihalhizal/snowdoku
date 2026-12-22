@@ -31,10 +31,10 @@ export function createGameStore(initial: GameState, source: PuzzleSource): GameS
       const puzzle = await (choice === 'daily' ? source.takeDaily(today) : source.take(choice))
       if (request !== latestRequest) return
       const notice = { kind: daily ? 'dailyReady' : 'newGame' } as const
-      set({
-        game: createGame(puzzle, { notice, daily }),
+      set(({ game }) => ({
+        game: createGame(puzzle, { notice, daily, revealsWrong: game.revealsWrong }),
         preparing: false,
-      })
+      }))
     },
   }))
 }
