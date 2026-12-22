@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* Must follow Tailwind, so that its reset does not win over our components. */
 @import './ui/ui.css';
+@import './scene/scene.css';
 
 /*
  * Design tokens, taken from docs/prototype/index.html.
@@ -43,10 +44,14 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Keeps the clip on body from moving to the viewport, where it would still leave overflow. */
+    overflow-x: clip;
   }
 
   body {
     min-height: 100vh;
+    /* The landscape is wider than the window. */
+    overflow-x: clip;
     color: var(--color-ink);
     background: var(--color-sky-base)
       linear-gradient(

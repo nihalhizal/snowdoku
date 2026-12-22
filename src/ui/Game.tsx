@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react'
 import { Board } from './Board.tsx'
 import { Panel } from './Panel.tsx'
 import { useKeyboard } from './useKeyboard.ts'
 
-export function Game() {
+/** `scene` is drawn around the board. The UI does not know what it is. */
+export function Game({ scene }: { scene: ReactNode }) {
   useKeyboard()
   return (
     <main className="layout">
       <h1 className="sr-only">Snowdoku</h1>
-      <Board />
+      <Board scene={scene} />
       <Panel />
     </main>
   )

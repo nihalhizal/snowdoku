@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { parseBoard } from '../engine/board.ts'
 import { generatePuzzle, type Puzzle } from '../engine/generator.ts'
@@ -41,6 +41,31 @@ const cell = (name: string) => screen.getByRole('gridcell', { name })
 const message = () => screen.getByRole('status').textContent
 const press = (key: string, options = {}) => fireEvent.keyDown(document.body, { key, ...options })
 const click = (name: string | RegExp) => fireEvent.click(button(name))
+
+describe('scene', () => {
+  test('is drawn once, hidden from screen readers, and removed with the app', () => {
+    const drawings = document.querySelectorAll('[aria-hidden="true"] > .scene-front')
+    expect(drawings).toHaveLength(1)
+
+    cleanup()
+    expect(document.querySelector('.scene-front')).toBeNull()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  test('keeps running without rendering React again', () => {
+    const grid = screen.getByRole('grid')
+    const board = grid.outerHTML
+    const scene = document.querySelector('.scene-front')
+    const before = scene?.innerHTML
+
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+
+    expect(scene?.innerHTML).not.toBe(before)
+    expect(grid.outerHTML).toBe(board)
+  })
+})
 
 describe('board', () => {
   test('is a labelled 9x9 grid with one tab stop', () => {

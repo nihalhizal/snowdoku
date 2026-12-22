@@ -1,5 +1,16 @@
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
 
 // Testing Library only cleans up by itself when Vitest globals are enabled.
 afterEach(cleanup)
+
+// jsdom has neither of these.
+HTMLCanvasElement.prototype.getContext = () => null
+window.matchMedia = (query) =>
+  Object.assign(new EventTarget(), {
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+  }) as MediaQueryList

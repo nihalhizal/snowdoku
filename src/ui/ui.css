@@ -4,6 +4,7 @@
  */
 @layer components {
   .layout {
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     gap: 18px 44px;
@@ -16,11 +17,17 @@
 
   .stage {
     position: relative;
-    container-type: inline-size;
     aspect-ratio: 1000 / 1330;
     width: 100%;
     max-width: max(340px, calc((100vh - 60px) * 0.752));
     justify-self: center;
+  }
+
+  /* Separate from the stage, because a container would trap the scene's layers. */
+  .board-frame {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
   }
 
   .board {
@@ -120,6 +127,8 @@
   }
 
   .panel {
+    position: relative;
+    z-index: 2;
     display: grid;
     gap: 14px;
     align-self: start;
