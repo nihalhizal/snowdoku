@@ -376,6 +376,65 @@
     }
   }
 
+  /*
+   * High contrast modes replace every background and make transparent outlines visible,
+   * so all state that was a fill becomes one of the system's own colors.
+   */
+  @media (forced-colors: active) {
+    .cell::before {
+      outline-width: 1px;
+      outline-color: GrayText;
+    }
+
+    .cell[data-highlight='same']::before,
+    .cell[data-hinted]::before {
+      outline-width: 3px;
+      outline-color: Highlight;
+    }
+
+    .cell[aria-invalid='true']::before {
+      outline-width: 3px;
+      outline-style: dashed;
+      outline-color: CanvasText;
+    }
+
+    .cell[data-highlight='selected'] {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+
+    .cell[data-highlight='selected']::before {
+      background: Highlight;
+    }
+
+    .key,
+    .button {
+      border: 1px solid ButtonBorder;
+    }
+
+    .button[aria-pressed='true'],
+    .setting input:checked {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .setting input::before {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    .setting input:checked::before {
+      background: HighlightText;
+    }
+
+    .key:disabled,
+    .button:disabled {
+      opacity: 1;
+      color: GrayText;
+    }
+  }
+
   @media (max-width: 820px) {
     .layout {
       grid-template-columns: minmax(0, 1fr);

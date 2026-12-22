@@ -113,3 +113,26 @@ test('sound is off until the player turns it on', async ({ page }) => {
   await expect(page.locator('.clash')).toHaveCount(1)
   expect((await started()).at(-1)).toBe('noise running')
 })
+
+test('high contrast modes still show the selection, pressed buttons and switches', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await openSavedGame(page)
+  const background = (selector: string, pseudo?: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element, part) => getComputedStyle(element, part).backgroundColor, pseudo)
+
+  expect(await background('[data-highlight="selected"]', '::before')).not.toBe(
+    await background('[data-highlight="peer"]', '::before'),
+  )
+  expect(await background('.levels [aria-pressed="true"]')).not.toBe(
+    await background('.levels [aria-pressed="false"]'),
+  )
+  await openSettings(page)
+  expect(await background('[role="switch"]:checked')).not.toBe(
+    await background('[role="switch"]:not(:checked)'),
+  )
+})
