@@ -69,7 +69,7 @@ export default defineConfig(
   boundary('engine', ['app', 'game', 'i18n', 'layout', 'scene', 'ui'], [...REACT, 'zustand']),
   boundary('layout', ['app', 'game', 'i18n', 'scene', 'ui'], [...REACT, 'zustand']),
   {
-    files: ['src/{engine,layout}/**/*.ts'],
+    files: ['src/{engine,layout,pen}/**/*.ts'],
     rules: { 'no-restricted-globals': ['error', ...DOM_GLOBALS] },
   },
 
@@ -78,5 +78,6 @@ export default defineConfig(
   boundary('sound', ['app', 'engine', 'game', 'i18n', 'layout', 'scene', 'settings', 'ui'], REACT),
   boundary('settings', ['app', 'game', 'layout', 'scene', 'ui'], REACT),
   boundary('scene', ['app', 'i18n', 'settings', 'ui'], REACT),
+  boundary('pen', ['app', 'game', 'i18n', 'scene', 'settings', 'sound', 'ui'], REACT),
   boundary('ui', ['app', 'scene']),
 )

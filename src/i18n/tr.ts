@@ -145,6 +145,7 @@ export const tr = {
     snowmanWoken: 'Uyandı!',
     mistakesFirst: 'Önce karlı hücreyi düzelt, sonra ipucu vereyim.',
     noHint: 'Burada daha ileri bir teknik gerekiyor. Onu ben de bilmiyorum.',
+    unclearWriting: 'Bunu okuyamadım. Bir daha, biraz daha büyük yazar mısın?',
     boxCompleted: (boxes: number) =>
       `Kutu bitti! Kardan adam ${GIFTS[boxes - 1] ?? 'bir parça'} kazandı.`,
     solved: 'Bulmaca bitti! Kulübenin ışıkları yandı, kardan adamın da bir arkadaşı oldu.',

@@ -10,6 +10,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **Hints do not give the answer.** The first one names the row, column or box to look at. The second names the cell and the reason.
 - **A daily puzzle without a server.** The date is the seed, so everybody gets the same one.
 - **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend. Then a card shows the time and offers the next game.
+- **Write with a pen.** With an Apple Pencil or another stylus, draw digits straight into the cells. Unclear writing never costs a life.
 - Notes, undo, full keyboard and screen reader support, Turkish and English, sound (off by default), installable, works offline.
 - The time you played, which stands still while the page is hidden.
 - Three lives. A digit that is shown as wrong costs one. Without lives, the puzzle starts over.
@@ -28,6 +29,8 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 **Showing a wrong digit is a setting, because it is a hint.** When it is off, nothing else gives the digit away either: not the snowman, the lives, the remaining counts, the notes or the finished boxes. Only asking for a hint does, and it names just the box.
 
 **Reduced motion keeps the information.** Nothing falls, flies or drives, but the snow, the outlines and the text still appear, in their final state.
+
+**Handwriting is compared with 25 known shapes, not sent anywhere.** The recognizer is about a hundred lines without a model or a library. It would rather ask again than guess, since a wrong guess costs a life.
 
 **No animation, i18n or audio library.** A tween, a typed dictionary and four generated sounds take a few small files.
 
@@ -74,6 +77,7 @@ Decisions with their reasons are in [`docs/decisions`](docs/decisions).
 - **Tests run in Chromium only.** Safari and Firefox are not covered automatically.
 - **Phones held sideways have to scroll,** because the board and the keys do not fit next to each other in full.
 - **Two open tabs do not sync.** The tab that saved last wins.
+- **Handwriting is tested with generated drawings and a simulated pen,** not with samples from many people.
 - **Games stay on the device.** There is no account, so there is nothing to move them with.
 - **Hints stop at X-wing.** The app never generates a puzzle that needs more.
 - **Vibration does not work on iPhones,** which do not offer it to web pages. The setting is hidden there.

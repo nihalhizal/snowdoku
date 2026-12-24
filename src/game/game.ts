@@ -33,6 +33,7 @@ export type Notice =
         | 'snowmanWoken'
         | 'mistakesFirst'
         | 'noHint'
+        | 'unclearWriting'
         | 'solved'
     }
 

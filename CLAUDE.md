@@ -41,6 +41,7 @@ Use the Node version in `.nvmrc` (`nvm use`).
 - **Plow, touched:** speeds up for a moment, nose up, with smoke behind it. Not while it clears a cell.
 - **Progress:** each finished box earns a part: scarf, three buttons, two mittens, hat, pompom. The ninth lights the cabin and brings a small friend.
 - **Solved:** once the wave over the board is done, a snow-capped card congratulates the player with the time and offers the next game.
+- **Pen:** writes digits (or notes) straight into the cells. A tap selects, and a line that leaves its cell moves the selection along. Unclear writing asks again instead of guessing, because a wrong guess would cost a life.
 - **Hint:** never gives the answer. First the row, column or box to look at; on the second press, the cell and the reason.
 - **Time:** counted up in the sky above the board, only while the page is visible. It never runs out.
 - **Lives:** three per game. Entering a digit that is shown as a mistake costs one; undo does not bring it back. At zero the board locks, and the player starts over or picks a new game.
@@ -63,6 +64,7 @@ src/
   layout/   pure TS: board geometry shared by ui and scene
   game/     reducer, actions, undo, Zustand store, persistence, game events
   scene/    clock, tween, snowman, plow, snowfield, particles, director
+  pen/      pure TS: reads handwritten digits
   ui/       Board, Cell, NumberPad, Hint, Settings
   i18n/     typed tr/en dictionary
   sound/    four generated sounds and their player

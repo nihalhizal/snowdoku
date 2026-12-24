@@ -120,6 +120,7 @@ export const en: Messages = {
     snowmanWoken: 'He is awake!',
     mistakesFirst: 'Fix the snowy cell first, then I will give you a hint.',
     noHint: 'This needs a more advanced technique. I do not know it either.',
+    unclearWriting: 'I could not read that. Try again, a little bigger?',
     boxCompleted: (boxes) => `Box done! The snowman got ${GIFTS[boxes - 1] ?? 'a gift'}.`,
     solved: 'Puzzle solved! The cabin lights are on, and the snowman has a friend.',
     hiddenMistake: (box) =>
