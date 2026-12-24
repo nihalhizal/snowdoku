@@ -216,3 +216,20 @@ describe('progress', () => {
     expect(isSolved(play(fillExcept(2), select(2), enter(1)))).toBe(false)
   })
 })
+
+describe('time', () => {
+  const tick: Action = { type: 'tick' }
+
+  test('is counted, survives undo, and starts over with a new game', () => {
+    const played = play(start, tick, enter(4), tick, undo)
+
+    expect(played.seconds).toBe(2)
+    expect(createGame(PUZZLE).seconds).toBe(0)
+  })
+
+  test('stops when the puzzle is solved', () => {
+    const solved = { ...start, values: PUZZLE.solution, seconds: 90 }
+
+    expect(reduce(solved, tick)).toBe(solved)
+  })
+})

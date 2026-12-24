@@ -40,7 +40,8 @@ Use the Node version in `.nvmrc` (`nvm use`).
 - **Correction:** the plow hops to the cell, clears it and returns. Several corrections queue up.
 - **Progress:** each finished box earns a part: scarf, three buttons, two mittens, hat, pompom. The ninth lights the cabin and brings a small friend.
 - **Hint:** never gives the answer. First the row, column or box to look at; on the second press, the cell and the reason.
-- No lives, time pressure, ads or required sign-up. Winter only for now, but keep the scene separable.
+- **Time:** counted up in the sky above the board, only while the page is visible. It never runs out.
+- No lives, ads or required sign-up. Winter only for now, but keep the scene separable.
 
 ## Stack
 

@@ -77,6 +77,7 @@ export const tr = {
       ...(hinted ? ['ipucunda işaretli'] : []),
     ].join(', '),
 
+  time: 'Süre',
   controls: 'Sayılar ve araçlar',
   digitKey: (digit: Digit, remaining: number) => `${String(digit)}, ${String(remaining)} kaldı`,
   erase: 'Sil',

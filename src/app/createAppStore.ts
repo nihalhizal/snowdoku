@@ -17,8 +17,13 @@ export function createAppStore({ revealsWrong }: Settings): GameStore {
     createPuzzleSource(createWorkerGenerator()),
   )
 
-  store.subscribe((state, previous) => {
-    if (state.game !== previous.game) saveGame(state.game)
+  store.subscribe(({ game }, { game: previous }) => {
+    // A save can hold 200 undo steps. That is too much to write for every second that passes.
+    if (game !== previous && game.seconds !== previous.seconds + 1) saveGame(game)
+  })
+  // The last moment that phones announce before they close a page.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveGame(store.getState().game)
   })
   return store
 }

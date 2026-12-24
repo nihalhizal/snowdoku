@@ -53,6 +53,7 @@ export const en: Messages = {
       ...(hinted ? ['marked by the hint'] : []),
     ].join(', '),
 
+  time: 'Time',
   controls: 'Digits and tools',
   digitKey: (digit, remaining) => `${String(digit)}, ${String(remaining)} left`,
   erase: 'Erase',

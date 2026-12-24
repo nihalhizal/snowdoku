@@ -7,9 +7,11 @@ export const GAME = createGame(generatePuzzle(2026, 'easy'))
 
 /** Opens the app with a known game, as if it had been saved earlier. */
 export async function openSavedGame(page: Page) {
-  await page.goto('/')
-  await page.evaluate((save) => {
+  // Before the app starts, and only once: later reloads must find what the app saved.
+  await page.addInitScript((save) => {
+    if (sessionStorage.getItem('seeded')) return
+    sessionStorage.setItem('seeded', 'yes')
     localStorage.setItem('snowdoku:game', save)
   }, serializeGame(GAME))
-  await page.reload()
+  await page.goto('/')
 }

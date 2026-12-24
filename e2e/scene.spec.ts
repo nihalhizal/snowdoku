@@ -83,6 +83,10 @@ test('nothing moves when the player prefers reduced motion', async ({ page }) =>
   await page.goto('/')
   await page.waitForTimeout(300)
 
+  // The time is text that changes, not movement.
+  await page.getByRole('timer').evaluate((element) => {
+    element.style.visibility = 'hidden'
+  })
   const before = await page.screenshot()
   await page.waitForTimeout(1000)
 

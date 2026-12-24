@@ -45,3 +45,9 @@ test('keeps the date of a daily puzzle, and still reads saves from before it', (
   expect(parseGame(serializeGame(daily))?.daily).toBe('2026-12-22')
   expect(parseGame(tamper((saved) => delete saved.game.daily))?.daily).toBeNull()
 })
+
+test('keeps the time, and counts from zero for saves from before it', () => {
+  expect(parseGame(serializeGame({ ...game, seconds: 75 }))?.seconds).toBe(75)
+  expect(parseGame(tamper((saved) => delete saved.game.seconds))?.seconds).toBe(0)
+  expect(parseGame(tamper((saved) => (saved.game.seconds = -1)))).toBeNull()
+})

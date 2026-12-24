@@ -311,3 +311,20 @@ test('the daily puzzle is one of the new games', async () => {
   expect(button('Günlük').getAttribute('aria-pressed')).toBe('true')
   expect(button('Orta').getAttribute('aria-pressed')).toBe('false')
 })
+
+test('the time runs while the page is visible', () => {
+  const time = () => screen.getByRole('timer', { name: 'Süre' }).textContent
+  const wait = (ms: number) => {
+    act(() => {
+      vi.advanceTimersByTime(ms)
+    })
+  }
+  expect(time()).toBe('0:00')
+  wait(65_000)
+  expect(time()).toBe('1:05')
+
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  wait(5000)
+  hidden.mockRestore()
+  expect(time()).toBe('1:05')
+})

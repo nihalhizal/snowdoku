@@ -11,7 +11,8 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **A daily puzzle without a server.** The date is the seed, so everybody gets the same one.
 - **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend.
 - Notes, undo, full keyboard and screen reader support, Turkish and English, sound (off by default), installable, works offline.
-- No lives, timers, ads or accounts.
+- The time you played, which stands still while the page is hidden.
+- No lives, ads or accounts.
 
 ## Why it is built this way
 

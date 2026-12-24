@@ -51,6 +51,8 @@ export interface GameState extends Snapshot {
   revealsWrong: boolean
   /** The date of the daily puzzle, such as 2026-12-22, or null for any other game. */
   daily: string | null
+  /** How long the player has been playing, in whole seconds. */
+  seconds: number
   past: readonly Snapshot[]
   future: readonly Snapshot[]
   notice: Notice | null
@@ -68,6 +70,8 @@ export type Action =
   | { type: 'hint' }
   | { type: 'undo' }
   | { type: 'redo' }
+  /** One more second of play. */
+  | { type: 'tick' }
 
 const HISTORY_LIMIT = 200
 
@@ -89,6 +93,7 @@ export function createGame(
     noteMode: false,
     revealsWrong,
     daily,
+    seconds: 0,
     past: [],
     future: [],
     notice,
@@ -117,6 +122,8 @@ export function reduce(game: GameState, action: Action): GameState {
         revealsWrong: action.value,
         notice: game.notice?.kind === 'wrong' ? null : game.notice,
       }
+    case 'tick':
+      return isSolved(game) ? game : { ...game, seconds: game.seconds + 1 }
     default:
       return isSolved(game) ? game : edit(game, action)
   }

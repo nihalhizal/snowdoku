@@ -26,8 +26,9 @@ export function parseGame(text: string | null): GameState | null {
   if (!isRecord(saved) || saved.version !== VERSION || !isGame(saved.game)) return null
   return {
     ...saved.game,
-    // Saves from before the daily puzzle do not have this field.
+    // Older saves do not have these fields.
     daily: saved.game.daily ?? null,
+    seconds: saved.game.seconds ?? 0,
     revealsWrong: true,
     notice: { kind: 'welcome' },
     hint: null,
@@ -51,8 +52,9 @@ export function saveGame(game: GameState): void {
   }
 }
 
-type SavedGame = Omit<GameState, 'notice' | 'hint' | 'revealsWrong' | 'daily'> & {
+type SavedGame = Omit<GameState, 'notice' | 'hint' | 'revealsWrong' | 'daily' | 'seconds'> & {
   daily?: string | null
+  seconds?: number
 }
 
 function isGame(value: unknown): value is SavedGame {
@@ -67,6 +69,7 @@ function isGame(value: unknown): value is SavedGame {
     isIntegerIn(value.selected, 0, CELL_COUNT - 1) &&
     typeof value.noteMode === 'boolean' &&
     (value.daily === undefined || value.daily === null || typeof value.daily === 'string') &&
+    (value.seconds === undefined || isIntegerIn(value.seconds, 0, Number.MAX_SAFE_INTEGER)) &&
     Array.isArray(value.past) &&
     value.past.every(keepsClues) &&
     Array.isArray(value.future) &&

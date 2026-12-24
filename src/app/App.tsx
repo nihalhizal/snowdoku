@@ -5,10 +5,12 @@ import { Game } from '../ui/Game.tsx'
 import { GameStoreContext } from '../ui/useGame.ts'
 import { SettingsContext } from '../ui/useSettings.ts'
 import { connectSettings } from './connectSettings.ts'
+import { connectTimer } from './connectTimer.ts'
 import { SceneLayer } from './SceneLayer.tsx'
 
 export function App({ store, settings }: { store: GameStore; settings: SettingsStore }) {
   useEffect(() => connectSettings(settings, store), [settings, store])
+  useEffect(() => connectTimer(store), [store])
 
   return (
     <SettingsContext value={settings}>

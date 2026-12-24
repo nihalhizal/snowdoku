@@ -52,6 +52,15 @@ test('the game and its history survive a reload', async ({ page }) => {
   await expect(cell(page, FIRST_EMPTY)).toHaveText('')
 })
 
+test('the time goes on after a reload', async ({ page }) => {
+  await openSavedGame(page)
+  const time = page.getByRole('timer')
+  await expect(time).toHaveText('0:03')
+
+  await page.reload()
+  await expect(time).toHaveText(/0:0[3-5]/)
+})
+
 test('a hard puzzle comes from the worker', async ({ page }) => {
   await openSavedGame(page)
   await expect.poll(() => page.workers().length).toBe(1)

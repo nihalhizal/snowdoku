@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { UNITS } from '../engine/board.ts'
 import { Cell } from './Cell.tsx'
+import { GameStatus } from './GameStatus.tsx'
 import { useMessages } from './useSettings.ts'
 
 const ROWS = UNITS.filter((unit) => unit.kind === 'row')
@@ -10,6 +11,7 @@ export function Board({ scene }: { scene: ReactNode }) {
   return (
     <div className="stage">
       {scene}
+      <GameStatus />
       <div className="board-frame">
         <div className="board">
           <svg className="board-lines" viewBox="0 0 936 936" aria-hidden="true">
