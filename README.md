@@ -11,7 +11,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **Three lives.** A digit that is shown as wrong costs one. When they run out, start the same puzzle over or pick a new one.
 - **Write with a pen.** With an Apple Pencil or another stylus, draw digits straight into the cells, or glide over the board to move around. Unclear writing never costs a life.
 - **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend. Then a card shows your time and offers the next game.
-- **The scene answers.** Touch the snowman and he giggles, the plow and it speeds off in a cloud of smoke, the cabin and its lights blink.
+- **The scene answers.** Touch the snowman and his snow crunches, the plow and it speeds off in a cloud of smoke, the cabin and its lights blink.
 - **Calm by default.** The timer only counts up and stops while the page is hidden. Nothing is lost without asking first. No ads or accounts.
 - Notes, undo, full keyboard and screen reader support, Turkish and English, sound (can be turned off), installable, works offline.
 

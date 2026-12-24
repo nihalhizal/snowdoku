@@ -34,7 +34,7 @@ export function connectScene(
       play('engine')
     },
     onPoke: () => {
-      play('giggle')
+      play('snowSqueeze')
     },
     onWoken: () => {
       store.getState().dispatch({ type: 'notify', notice: { kind: 'snowmanWoken' } })

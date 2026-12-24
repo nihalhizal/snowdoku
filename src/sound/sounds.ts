@@ -1,4 +1,4 @@
-export type Sound = 'impact' | 'sweep' | 'engine' | 'giggle' | 'box' | 'solved'
+export type Sound = 'impact' | 'sweep' | 'engine' | 'snowSqueeze' | 'box' | 'solved'
 
 /** Schedules a sound from now on. Everything is generated, so there are no files to load. */
 export function playSound(context: BaseAudioContext, sound: Sound) {
@@ -14,8 +14,8 @@ export function playSound(context: BaseAudioContext, sound: Sound) {
     case 'engine':
       engine(context, start)
       break
-    case 'giggle':
-      giggle(context, start)
+    case 'snowSqueeze':
+      snowSqueeze(context, start)
       break
     case 'box':
       bell(context, start, 784)
@@ -105,64 +105,54 @@ function engine(context: BaseAudioContext, start: number) {
   source.start(start)
 }
 
-/** Start and pitch of every "hi". Laughing people get faster and lower towards the end. */
-const LAUGH = [
-  [0, 500],
-  [0.17, 560],
-  [0.33, 510],
-  [0.48, 450],
-] as const
-
-/** "Hi hi hi" in a high, small voice: breath for every h, and a tone shaped by a mouth. */
-function giggle(context: BaseAudioContext, start: number) {
-  const length = 0.7
-  const voice = context.createOscillator()
-  voice.type = 'sawtooth'
-  const voiced = context.createGain()
-  voiced.gain.setValueAtTime(0, start)
-
-  for (const [offset, pitch] of LAUGH) {
-    const at = start + offset
-    voice.frequency.setValueAtTime(pitch * 0.92, at)
-    voice.frequency.linearRampToValueAtTime(pitch * 1.08, at + 0.06)
-    voice.frequency.linearRampToValueAtTime(pitch * 0.9, at + 0.13)
-    voiced.gain.setValueAtTime(0, at + 0.025)
-    voiced.gain.linearRampToValueAtTime(1, at + 0.05)
-    voiced.gain.linearRampToValueAtTime(0, at + 0.13)
-    noise(context, {
-      start: at,
-      length: 0.07,
-      peak: 0.045,
-      filter: 'bandpass',
-      from: 2200,
-      to: 2800,
-    })
-  }
-
-  // The resonances of a small mouth that says "i".
-  for (const [frequency, sharpness, peak] of [
-    [520, 1.5, 0.23],
-    [2700, 6, 0.16],
-    [3500, 7, 0.07],
+/** Two soft squeezes of fresh snow, and two tiny bells as a smile. */
+function snowSqueeze(context: BaseAudioContext, start: number) {
+  const length = 0.36
+  const rate = context.sampleRate
+  const buffer = context.createBuffer(1, Math.ceil(rate * length), rate)
+  const samples = buffer.getChannelData(0)
+  // Snow crunches because many small grains break one after another.
+  for (const [offset, duration, strength] of [
+    [0, 0.13, 1],
+    [0.17, 0.17, 0.75],
   ] as const) {
-    const mouth = context.createBiquadFilter()
-    mouth.type = 'bandpass'
-    mouth.frequency.value = frequency
-    mouth.Q.value = sharpness
-    const volume = context.createGain()
-    volume.gain.value = peak
-    voiced.connect(mouth).connect(volume).connect(context.destination)
+    for (let grain = 0; grain < 90; grain++) {
+      const place = Math.random()
+      const first = Math.floor((offset + place * duration) * rate)
+      const fade = rate * (0.001 + Math.random() * 0.004)
+      const peak = strength * Math.sin(Math.PI * place) * Math.random()
+      for (let i = 0; i < fade * 4 && first + i < samples.length; i++) {
+        samples[first + i] =
+          (samples[first + i] ?? 0) + peak * (Math.random() * 2 - 1) * Math.exp(-i / fade)
+      }
+    }
   }
-  voice.connect(voiced)
-  voice.start(start)
-  voice.stop(start + length)
+
+  const source = context.createBufferSource()
+  source.buffer = buffer
+  const filter = context.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = 1500
+  filter.Q.value = 0.6
+  const volume = context.createGain()
+  volume.gain.value = 0.35
+  source.connect(filter).connect(volume).connect(context.destination)
+  source.start(start)
+
+  bell(context, start + 0.2, 1318.51, { peak: 0.05, length: 0.5 })
+  bell(context, start + 0.31, 1760, { peak: 0.045, length: 0.6 })
 }
 
 /** A soft bell: the note, and a quieter overtone that fades sooner. */
-function bell(context: BaseAudioContext, start: number, frequency: number) {
+function bell(
+  context: BaseAudioContext,
+  start: number,
+  frequency: number,
+  { peak: loudest = 0.12, length: longest = 1.1 } = {},
+) {
   for (const [ratio, peak, length] of [
-    [1, 0.12, 1.1],
-    [2.76, 0.03, 0.4],
+    [1, loudest, longest],
+    [2.76, loudest / 4, longest * 0.36],
   ] as const) {
     const tone = context.createOscillator()
     tone.frequency.value = frequency * ratio
