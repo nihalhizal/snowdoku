@@ -37,17 +37,17 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 
 Run `npm run build` and then `npm run measure` to repeat them. The script is [`scripts/measure.ts`](scripts/measure.ts).
 
-| What                                              | Result                                     |
-| ------------------------------------------------- | ------------------------------------------ |
-| Frame time, idle scene                            | p95 16.7 to 16.8 ms, worst 16.8 ms         |
-| Frame time, during mistakes and corrections       | p95 16.7 to 16.8 ms, worst 16.8 ms         |
-| Main thread work per frame                        | 3.1 to 3.2 ms idle, 4.1 ms during mistakes |
-| Key press to next paint                           | p50 24 ms, p98 32 to 40 ms                 |
-| Key press to next paint, with a full undo history | p50 24 ms, p98 32 ms                       |
-| Cells rendered for one digit                      | 4 to 9 of 81                               |
-| App JavaScript                                    | 294.8 kB, 95.8 kB gzipped                  |
-| Puzzle worker                                     | 5.2 kB, 2.1 kB gzipped                     |
-| CSS                                               | 21.6 kB, 5.9 kB gzipped                    |
+| What                                              | Result                                            |
+| ------------------------------------------------- | ------------------------------------------------- |
+| Frame time, idle scene                            | p95 16.7 to 16.8 ms, worst 16.8 ms                |
+| Frame time, during mistakes and corrections       | p95 16.7 to 16.8 ms, worst 16.8 to 33.4 ms        |
+| Main thread work per frame                        | 3.7 to 4.3 ms idle, 4.0 to 4.7 ms during mistakes |
+| Key press to next paint                           | p50 24 ms, p98 32 to 40 ms                        |
+| Key press to next paint, with a full undo history | p50 24 to 32 ms, p98 32 to 40 ms                  |
+| Cells rendered for one digit                      | 4 to 9 of 81                                      |
+| App JavaScript                                    | 293.9 kB, 95.4 kB gzipped                         |
+| Puzzle worker                                     | 5.2 kB, 2.1 kB gzipped                            |
+| CSS                                               | 21.6 kB, 5.9 kB gzipped                           |
 
 **Conditions.** Two runs on 24 December 2026, with a range where they differ: production build, headless Chromium from Playwright 1.66.1, on an Apple M2 with the CPU slowed down 4x, at 390 x 844 with a pixel ratio of 3. A headless browser on a laptop is not a phone: its graphics work differs, so these numbers show that the main thread keeps up, not how a certain phone feels.
 
