@@ -45,11 +45,11 @@ Run `npm run build` and then `npm run measure` to repeat them. The script is [`s
 | Key press to next paint                           | p50 24 ms, p98 32 to 40 ms                        |
 | Key press to next paint, with a full undo history | p50 24 to 32 ms, p98 32 to 40 ms                  |
 | Cells rendered for one digit                      | 4 to 9 of 81                                      |
-| App JavaScript                                    | 293.9 kB, 95.4 kB gzipped                         |
+| App JavaScript                                    | 294.0 kB, 95.5 kB gzipped                         |
 | Puzzle worker                                     | 5.2 kB, 2.1 kB gzipped                            |
-| CSS                                               | 21.6 kB, 5.9 kB gzipped                           |
+| CSS                                               | 22.3 kB, 6.1 kB gzipped                           |
 
-**Conditions.** Two runs on 24 December 2026, with a range where they differ: production build, headless Chromium from Playwright 1.66.1, on an Apple M2 with the CPU slowed down 4x, at 390 x 844 with a pixel ratio of 3. A headless browser on a laptop is not a phone: its graphics work differs, so these numbers show that the main thread keeps up, not how a certain phone feels.
+**Conditions.** Two runs on 24 December 2026, with a range where they differ: production build, headless Chromium from Playwright 1.66.1, on an Apple M2 with the CPU slowed down 4x, at 390 x 844 with a pixel ratio of 3. A headless browser on a laptop is not a phone: its graphics work differs, so these numbers show that the main thread keeps up, not how a certain phone feels. The sizes are from 25 December, after small changes to the dialogs and the tablet layout. The times are from before those changes.
 
 **Frames.** Gaps between `requestAnimationFrame` calls. At 60 Hz, 16.7 ms means that no frame was missed. Main thread work is Chromium's `TaskDuration` divided by the number of frames.
 
@@ -66,6 +66,7 @@ Use the Node version in `.nvmrc`.
 | `npm run dev`                                               | Dev server                                                          |
 | `npm test`                                                  | Unit tests                                                          |
 | `npm run test:e2e`                                          | Browser tests with Playwright and axe, against the production build |
+| `npm run test:android`                                      | Only the Android ones among them                                    |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | Static checks                                                       |
 | `npm run measure`                                           | The measurements above                                              |
 
@@ -73,7 +74,7 @@ Decisions with their reasons are in [`docs/decisions`](docs/decisions).
 
 ## Known limits
 
-- **Tests run in Chromium only.** Safari and Firefox are not covered automatically.
+- **Tests run in Chromium only.** Safari and Firefox are not covered automatically, and the Android tests imitate a phone and tablets (screen, touch and user agent) instead of using real ones.
 - **Phones held sideways have to scroll,** because the board and the keys do not fit next to each other in full.
 - **Two open tabs do not sync.** The tab that saved last wins.
 - **Handwriting is tested with generated drawings and a simulated pen,** not with samples from many people.
