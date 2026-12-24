@@ -4,6 +4,8 @@ import type { Technique } from './techniques.ts'
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
+export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard']
+
 const TECHNIQUE_DIFFICULTY: Record<Technique, Difficulty> = {
   nakedSingle: 'easy',
   hiddenSingle: 'easy',

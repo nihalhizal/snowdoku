@@ -24,7 +24,6 @@ export type Notice =
       kind:
         | 'welcome'
         | 'newGame'
-        | 'dailyReady'
         | 'clueLocked'
         | 'clearBeforeNotes'
         | 'corrected'
@@ -51,8 +50,6 @@ export interface GameState extends Snapshot {
   noteMode: boolean
   /** Follows a setting: whether wrong digits that clash with nothing are shown as mistakes. */
   revealsWrong: boolean
-  /** The date of the daily puzzle, such as 2026-12-22, or null for any other game. */
-  daily: string | null
   /** How long the player has been playing, in whole seconds. */
   seconds: number
   /** Wrong entries the player can still make. The game is lost at zero. */
@@ -85,12 +82,11 @@ export const LIVES = 3
 interface GameOptions {
   notice?: Notice
   revealsWrong?: boolean
-  daily?: string | null
 }
 
 export function createGame(
   puzzle: Puzzle,
-  { notice = { kind: 'newGame' }, revealsWrong = true, daily = null }: GameOptions = {},
+  { notice = { kind: 'newGame' }, revealsWrong = true }: GameOptions = {},
 ): GameState {
   return {
     puzzle,
@@ -99,7 +95,6 @@ export function createGame(
     selected: Math.max(0, puzzle.puzzle.indexOf(0)),
     noteMode: false,
     revealsWrong,
-    daily,
     seconds: 0,
     lives: LIVES,
     past: [],
@@ -133,7 +128,7 @@ export function reduce(game: GameState, action: Action): GameState {
     case 'tick':
       return isOver(game) ? game : { ...game, seconds: game.seconds + 1 }
     case 'restart':
-      return createGame(game.puzzle, { revealsWrong: game.revealsWrong, daily: game.daily })
+      return createGame(game.puzzle, { revealsWrong: game.revealsWrong })
     default:
       return isOver(game) ? game : edit(game, action)
   }

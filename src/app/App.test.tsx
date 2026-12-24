@@ -32,7 +32,6 @@ beforeEach(() => {
   let resolve: (puzzle: Puzzle) => void
   const source = {
     take: () => new Promise<Puzzle>((done) => (resolve = done)),
-    takeDaily: () => new Promise<Puzzle>((done) => (resolve = done)),
   }
   deliver = (puzzle) =>
     act(async () => {
@@ -303,15 +302,6 @@ describe('settings', () => {
     })
     expect(scene?.innerHTML).toBe(still)
   })
-})
-
-test('the daily puzzle is one of the new games', async () => {
-  click('Günlük')
-  await deliver(generatePuzzle(20261222, 'medium'))
-
-  expect(message()).toBe('Günün bulmacası hazır. İyi oyunlar!')
-  expect(button('Günlük').getAttribute('aria-pressed')).toBe('true')
-  expect(button('Orta').getAttribute('aria-pressed')).toBe('false')
 })
 
 test('the time runs while the page is visible', () => {

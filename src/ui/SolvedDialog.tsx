@@ -1,7 +1,6 @@
 import { type CSSProperties, useEffect, useId, useRef } from 'react'
 import { isSolved } from '../game/selectors.ts'
 import { Card, NextGame, PlayedTime } from './Card.tsx'
-import { choiceOf } from './choices.ts'
 import { useGame, useGameStore } from './useGame.ts'
 import { useMessages } from './useSettings.ts'
 
@@ -14,7 +13,7 @@ export function SolvedDialog() {
   const text = useMessages()
   const store = useGameStore()
   const solved = useGame(({ game }) => isSolved(game))
-  const choice = useGame(({ game }) => choiceOf(game))
+  const difficulty = useGame(({ game }) => game.puzzle.difficulty)
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
 
@@ -51,7 +50,7 @@ export function SolvedDialog() {
               ))}
             </span>
           </h2>
-          <p>{text.solved.puzzle[choice]}</p>
+          <p>{text.solved.puzzle[difficulty]}</p>
           <PlayedTime />
           <NextGame
             highlighted

@@ -23,7 +23,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   const never = () => new Promise<never>(() => {})
-  store = createGameStore(createGame(PUZZLE), { take: never, takeDaily: never })
+  store = createGameStore(createGame(PUZZLE), { take: never })
   settings = createSettingsStore(defaultSettings(['tr']))
   stop = connectScene(document.createElement('div'), store, settings)
 })

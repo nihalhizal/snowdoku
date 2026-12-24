@@ -241,13 +241,13 @@ describe('lives', () => {
   })
 
   test('without lives the board is locked, and only starting over helps', () => {
-    const lost = play({ ...start, seconds: 80, daily: '2026-12-24' }, enter(5), enter(1), enter(3))
+    const lost = play({ ...start, seconds: 80 }, enter(5), enter(1), enter(3))
 
     expect(lost.lives).toBe(0)
     for (const action of [enter(4), erase, undo, { type: 'hint' }, { type: 'tick' }] as const) {
       expect(reduce(lost, action)).toBe(lost)
     }
-    expect(reduce(lost, { type: 'restart' })).toEqual({ ...start, daily: '2026-12-24' })
+    expect(reduce(lost, { type: 'restart' })).toEqual(start)
   })
 })
 

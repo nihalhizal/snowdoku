@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
+import { DIFFICULTIES, type Difficulty } from '../engine/difficulty.ts'
 import { completedBoxes, isOver } from '../game/selectors.ts'
-import { type Choice, choiceName, choiceOf, CHOICES } from './choices.ts'
 import { ConfirmDialog } from './ConfirmDialog.tsx'
 import { Controls } from './Controls.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
@@ -12,11 +12,11 @@ import { useMessages } from './useSettings.ts'
 export function Panel() {
   const text = useMessages()
   const store = useGameStore()
-  const current = useGame(({ game }) => choiceOf(game))
-  const [asking, setAsking] = useState<Choice | null>(null)
+  const current = useGame(({ game }) => game.puzzle.difficulty)
+  const [asking, setAsking] = useState<Difficulty | null>(null)
   const asker = useRef<HTMLButtonElement>(null)
 
-  const start = (next: Choice) => {
+  const start = (next: Difficulty) => {
     void store.getState().newGame(next)
   }
   const answer = (act?: () => void) => () => {
@@ -32,7 +32,7 @@ export function Panel() {
       </div>
       <Controls />
       <div className="levels" role="group" aria-label={text.newGame}>
-        {CHOICES.map((choice) => (
+        {DIFFICULTIES.map((choice) => (
           <button
             key={choice}
             type="button"
@@ -48,7 +48,7 @@ export function Panel() {
               }
             }}
           >
-            {choiceName(choice, text)}
+            {text.difficulty[choice]}
           </button>
         ))}
       </div>

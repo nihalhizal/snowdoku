@@ -70,7 +70,6 @@ export const en: Messages = {
 
   newGame: 'New game',
   difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
-  daily: 'Daily',
   confirm: {
     title: 'End this game?',
     detail: 'A new game replaces this one, and your progress is lost.',
@@ -89,7 +88,6 @@ export const en: Messages = {
       easy: 'You finished the easy puzzle.',
       medium: 'You finished the medium puzzle.',
       hard: 'You finished the hard puzzle.',
-      daily: 'You finished the puzzle of the day.',
     },
     close: 'Look at the board',
   },
@@ -117,7 +115,6 @@ export const en: Messages = {
   notice: {
     welcome: 'Pick a cell and type a digit. If it is wrong, the snowman will show you.',
     newGame: 'The new puzzle is ready. Have fun!',
-    dailyReady: 'The puzzle of the day is ready. Have fun!',
     clueLocked: 'This digit came with the puzzle and cannot be changed.',
     clearBeforeNotes: 'Clear the cell before you write notes.',
     corrected: 'That is the one. The plow is clearing the snow.',

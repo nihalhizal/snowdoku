@@ -138,8 +138,8 @@ describe('generatePuzzle', () => {
     expect(medium - hard).toBeGreaterThanOrEqual(8)
   })
 
-  // Daily puzzles and saved games depend on these. If this test fails, the change
-  // would give players a different puzzle for the same seed.
+  // If this test fails, the change gives a different puzzle for the same seed. The seeds in the
+  // other tests, and the measurements in the README, count on getting the same one.
   test.each<[Difficulty, string]>([
     ['easy', '.57.9.234....6.518.814...79526....878..2.1.56.7.5....22438.976576..25.41..5..7.23'],
     ['medium', '3.69..8..9..85..2.......6....9..523.1.2....5.5.36..917.9.53.7.223.1.7....6.2.4...'],

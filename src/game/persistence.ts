@@ -27,7 +27,6 @@ export function parseGame(text: string | null): GameState | null {
   return {
     ...saved.game,
     // Older saves do not have these fields.
-    daily: saved.game.daily ?? null,
     seconds: saved.game.seconds ?? 0,
     lives: saved.game.lives ?? LIVES,
     revealsWrong: true,
@@ -53,11 +52,7 @@ export function saveGame(game: GameState): void {
   }
 }
 
-type SavedGame = Omit<
-  GameState,
-  'notice' | 'hint' | 'revealsWrong' | 'daily' | 'seconds' | 'lives'
-> & {
-  daily?: string | null
+type SavedGame = Omit<GameState, 'notice' | 'hint' | 'revealsWrong' | 'seconds' | 'lives'> & {
   seconds?: number
   lives?: number
 }
@@ -73,7 +68,6 @@ function isGame(value: unknown): value is SavedGame {
     keepsClues(value) &&
     isIntegerIn(value.selected, 0, CELL_COUNT - 1) &&
     typeof value.noteMode === 'boolean' &&
-    (value.daily === undefined || value.daily === null || typeof value.daily === 'string') &&
     (value.seconds === undefined || isIntegerIn(value.seconds, 0, Number.MAX_SAFE_INTEGER)) &&
     (value.lives === undefined || isIntegerIn(value.lives, 0, Number.MAX_SAFE_INTEGER)) &&
     Array.isArray(value.past) &&

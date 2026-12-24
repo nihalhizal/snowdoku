@@ -52,7 +52,7 @@ Use the Node version in `.nvmrc` (`nvm use`).
 
 React 19, TypeScript `~6.0` (`typescript-eslint` requires `<6.1`), Vite 8, Tailwind 4, Zustand 5, Vitest, fast-check, React Testing Library, Playwright, axe, vite-plugin-pwa. ESLint 9: see `docs/decisions/0001-stay-on-eslint-9.md`. Install each one in the step that first needs it.
 
-- No backend. The daily puzzle comes from a seed derived from the date.
+- No backend.
 - No animation library and no i18n library.
 - Puzzles are generated in a Web Worker: see `docs/decisions/0002-generate-puzzles-in-a-worker.md`. The engine itself stays synchronous.
 - Changing the generator, rng or techniques can change the puzzle for a given seed. The seed 2026 tests guard this.

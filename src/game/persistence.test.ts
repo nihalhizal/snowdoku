@@ -40,10 +40,9 @@ test.each<[string, string | null]>([
   expect(parseGame(text)).toBeNull()
 })
 
-test('keeps the date of a daily puzzle, and still reads saves from before it', () => {
-  const daily = { ...game, daily: '2026-12-22' }
-  expect(parseGame(serializeGame(daily))?.daily).toBe('2026-12-22')
-  expect(parseGame(tamper((saved) => delete saved.game.daily))?.daily).toBeNull()
+test('still reads a daily puzzle, from when there was one', () => {
+  const daily = tamper((saved) => (saved.game.daily = '2026-12-22'))
+  expect(parseGame(daily)?.puzzle).toEqual(game.puzzle)
 })
 
 test('keeps the time, and counts from zero for saves from before it', () => {

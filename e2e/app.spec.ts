@@ -23,8 +23,8 @@ test('works offline after the first visit', async ({ page, context }) => {
 
   await expect(page.getByRole('gridcell')).toHaveCount(81)
   // The worker that makes puzzles must be there too.
-  await page.getByRole('button', { name: 'Günlük' }).click()
-  await expect(page.getByRole('status')).toHaveText('Günün bulmacası hazır. İyi oyunlar!')
+  await page.getByRole('button', { name: 'Zor' }).click()
+  await expect(page.getByRole('status')).toHaveText('Yeni bulmaca hazır. İyi oyunlar!')
 })
 
 test('the browser finds everything it needs to install the app', async ({ page }) => {

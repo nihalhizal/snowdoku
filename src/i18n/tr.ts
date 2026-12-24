@@ -94,7 +94,6 @@ export const tr = {
 
   newGame: 'Yeni oyun',
   difficulty: { easy: 'Kolay', medium: 'Orta', hard: 'Zor' },
-  daily: 'Günlük',
   confirm: {
     title: 'Bu oyun bitsin mi?',
     detail: 'Yeni oyuna geçersen bu oyundaki ilerlemen silinir.',
@@ -114,7 +113,6 @@ export const tr = {
       easy: 'Kolay bulmacayı bitirdin.',
       medium: 'Orta bulmacayı bitirdin.',
       hard: 'Zor bulmacayı bitirdin.',
-      daily: 'Günün bulmacasını bitirdin.',
     },
     close: 'Tahtaya bak',
   },
@@ -142,7 +140,6 @@ export const tr = {
   notice: {
     welcome: 'Bir hücre seç ve sayı yaz. Yanlış yazarsan kardan adam sana gösterir.',
     newGame: 'Yeni bulmaca hazır. İyi oyunlar!',
-    dailyReady: 'Günün bulmacası hazır. İyi oyunlar!',
     clueLocked: 'Bu sayı bulmacayla geldi, değiştirilemez.',
     clearBeforeNotes: 'Not yazmak için önce hücreyi boşalt.',
     corrected: 'Doğrusu buymuş. Araç karı temizliyor.',

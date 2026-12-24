@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { type Choice, choiceName, choiceOf, CHOICES } from './choices.ts'
+import { DIFFICULTIES, type Difficulty } from '../engine/difficulty.ts'
 import { formatTime } from './formatTime.ts'
 import { useGame } from './useGame.ts'
 import { useMessages, useSettings } from './useSettings.ts'
@@ -38,14 +38,14 @@ export function NextGame({
   onChoose,
 }: {
   highlighted?: boolean
-  onChoose: (choice: Choice) => void
+  onChoose: (choice: Difficulty) => void
 }) {
   const text = useMessages()
-  const current = useGame(({ game }) => choiceOf(game))
+  const current = useGame(({ game }) => game.puzzle.difficulty)
   return (
     <div className="card-next" role="group" aria-label={text.newGame}>
       <p aria-hidden="true">{text.newGame}</p>
-      {CHOICES.map((choice) => (
+      {DIFFICULTIES.map((choice) => (
         <button
           key={choice}
           type="button"
@@ -54,7 +54,7 @@ export function NextGame({
             onChoose(choice)
           }}
         >
-          {choiceName(choice, text)}
+          {text.difficulty[choice]}
         </button>
       ))}
     </div>

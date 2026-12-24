@@ -1,4 +1,4 @@
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 import { generatePuzzle, type Puzzle } from '../engine/generator.ts'
 import { createGame } from './game.ts'
 import { createGameStore } from './store.ts'
@@ -8,7 +8,6 @@ function manualSource() {
   const waiting: ((puzzle: Puzzle) => void)[] = []
   return {
     take: () => new Promise<Puzzle>((resolve) => waiting.push(resolve)),
-    takeDaily: () => new Promise<Puzzle>((resolve) => waiting.push(resolve)),
     deliver: async (index: number, puzzle: Puzzle) => {
       waiting[index]?.(puzzle)
       await Promise.resolve()
@@ -55,19 +54,13 @@ test('when several games are requested, only the last one starts', async () => {
   expect(store.getState()).toMatchObject({ preparing: false, game: { puzzle: third } })
 })
 
-test('remembers the date of a daily puzzle, and keeps the setting about wrong digits', async () => {
-  vi.useFakeTimers({ now: new Date(2026, 11, 22, 9) })
+test('a new game keeps the setting about wrong digits', async () => {
   const source = manualSource()
   const store = createGameStore(createGame(first, { revealsWrong: false }), source)
 
-  const started = store.getState().newGame('daily')
+  const started = store.getState().newGame('medium')
   await source.deliver(0, second)
   await started
-  vi.useRealTimers()
 
-  expect(store.getState().game).toMatchObject({
-    daily: '2026-12-22',
-    revealsWrong: false,
-    notice: { kind: 'dailyReady' },
-  })
+  expect(store.getState().game).toMatchObject({ puzzle: second, revealsWrong: false })
 })

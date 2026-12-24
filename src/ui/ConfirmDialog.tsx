@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef } from 'react'
+import type { Difficulty } from '../engine/difficulty.ts'
 import { Card } from './Card.tsx'
-import { type Choice, choiceName, choiceOf } from './choices.ts'
 import { useGame } from './useGame.ts'
 import { useMessages } from './useSettings.ts'
 
 interface Props {
-  choice: Choice
+  choice: Difficulty
   onStart: () => void
   onRestart: () => void
   onCancel: () => void
@@ -14,12 +14,10 @@ interface Props {
 /** Asks before a new game replaces the one in progress. Open for as long as it is mounted. */
 export function ConfirmDialog({ choice, onStart, onRestart, onCancel }: Props) {
   const text = useMessages()
-  const current = useGame(({ game }) => choiceOf(game))
+  const current = useGame(({ game }) => game.puzzle.difficulty)
   const dialog = useRef<HTMLDialogElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
   const title = useId()
-  // The daily puzzle is the same one anyway, unless the day has changed.
-  const canRestart = choice === current && choice !== 'daily'
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
@@ -33,9 +31,9 @@ export function ConfirmDialog({ choice, onStart, onRestart, onCancel }: Props) {
       <p>{text.confirm.detail}</p>
       <div className="card-choices">
         <button type="button" className="button button-primary" onClick={onStart}>
-          {text.confirm.start(choiceName(choice, text))}
+          {text.confirm.start(text.difficulty[choice])}
         </button>
-        {canRestart && (
+        {choice === current && (
           <button type="button" className="button" onClick={onRestart}>
             {text.confirm.restart}
           </button>

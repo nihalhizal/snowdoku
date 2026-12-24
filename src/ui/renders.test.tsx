@@ -18,7 +18,7 @@ let rendered: number[]
 beforeEach(() => {
   rendered = []
   const never = () => new Promise<never>(() => {})
-  store = createGameStore(createGame(PUZZLE), { take: never, takeDaily: never })
+  store = createGameStore(createGame(PUZZLE), { take: never })
   render(
     <SettingsContext value={createSettingsStore(defaultSettings(['en']))}>
       <GameStoreContext value={store}>
