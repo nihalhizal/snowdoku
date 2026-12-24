@@ -39,7 +39,7 @@ Use the Node version in `.nvmrc` (`nvm use`).
 - **Wrong but not conflicting:** no snowball; the snowman shakes his head. Can be turned off in settings, because it gives a hint. When off, nothing else may reveal it either, including the lives and the remaining-digit counts.
 - **Correction:** the plow hops to the cell, clears it and returns. Several corrections queue up.
 - **Plow, touched:** speeds up for a moment, nose up, with smoke behind it. Not while it clears a cell.
-- **Cabin, touched:** the lights on the roof blink in turns for a few seconds, about once per second.
+- **Cabin, touched:** the lights on the roof blink in turns for a few seconds, about once per second, to a short Christmas tune.
 - **Progress:** each finished box earns a part: scarf, three buttons, two mittens, hat, pompom. The ninth lights the cabin and brings a small friend.
 - **Solved:** once the wave over the board is done, a snow-capped card congratulates the player with the time and offers the next game.
 - **Pen:** writes digits (or notes) straight into the cells. A tap selects, and a line that leaves its cell moves the selection along. Unclear writing asks again instead of guessing, because a wrong guess would cost a life.
@@ -68,7 +68,7 @@ src/
   pen/      pure TS: reads handwritten digits
   ui/       Board, Cell, NumberPad, Hint, Settings
   i18n/     typed tr/en dictionary
-  sound/    six generated sounds and their player
+  sound/    seven generated sounds and their player
   settings/ settings store, defaults, persistence
   app/      composition root: connects game, scene and ui
 ```

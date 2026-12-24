@@ -73,6 +73,7 @@ function open(calm = false) {
     onImpact,
     onSweep,
     onBoost: () => {},
+    onTwinkle: () => {},
     onPoke: () => {},
     onWoken: () => {},
   })

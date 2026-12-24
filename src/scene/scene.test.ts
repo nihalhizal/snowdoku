@@ -1,21 +1,24 @@
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { cellCenter } from '../layout/stage.ts'
 import { createScene, type Scene } from './scene.ts'
 
 let host: HTMLElement
 let scene: Scene
+const onTwinkle = vi.fn()
 
 function run(ms: number) {
   for (let elapsed = 0; elapsed < ms; elapsed += 16) scene.advance(16)
 }
 
 beforeEach(() => {
+  onTwinkle.mockClear()
   host = document.createElement('div')
   scene = createScene(host, {
     popDigit: () => {},
     onImpact: () => {},
     onSweep: () => {},
     onBoost: () => {},
+    onTwinkle,
     onPoke: () => {},
     onWoken: () => {},
   })
@@ -93,10 +96,22 @@ describe('the lights on the roof', () => {
     }
   })
 
+  test('report a touch once while they blink', () => {
+    touch()
+    run(1000)
+    touch()
+    expect(onTwinkle).toHaveBeenCalledTimes(1)
+
+    run(3000)
+    touch()
+    expect(onTwinkle).toHaveBeenCalledTimes(2)
+  })
+
   test('stay on when calm', () => {
     scene.setCalm(true)
     touch()
     run(500)
     expect(new Set(lights())).toEqual(new Set([1]))
+    expect(onTwinkle).not.toHaveBeenCalled()
   })
 })

@@ -1,4 +1,4 @@
-export type Sound = 'impact' | 'sweep' | 'engine' | 'snowSqueeze' | 'box' | 'solved'
+export type Sound = 'impact' | 'sweep' | 'engine' | 'snowSqueeze' | 'jingle' | 'box' | 'solved'
 
 /** Schedules a sound from now on. Everything is generated, so there are no files to load. */
 export function playSound(context: BaseAudioContext, sound: Sound) {
@@ -16,6 +16,9 @@ export function playSound(context: BaseAudioContext, sound: Sound) {
       break
     case 'snowSqueeze':
       snowSqueeze(context, start)
+      break
+    case 'jingle':
+      jingle(context, start)
       break
     case 'box':
       bell(context, start, 784)
@@ -141,6 +144,52 @@ function snowSqueeze(context: BaseAudioContext, start: number) {
 
   bell(context, start + 0.2, 1318.51, { peak: 0.05, length: 0.5 })
   bell(context, start + 0.31, 1760, { peak: 0.045, length: 0.6 })
+}
+
+/** The first line of the chorus of "Jingle Bells" (1857): beat and pitch. */
+const CHORUS = [
+  [0, 987.77],
+  [1, 987.77],
+  [2, 987.77],
+  [4, 987.77],
+  [5, 987.77],
+  [6, 987.77],
+  [8, 987.77],
+  [9, 1174.66],
+  [10, 783.99],
+  [11.5, 880],
+  [12, 987.77],
+] as const
+const BEAT = 0.2
+/** Unrelated high tones, which is what makes a small bell sound like metal. */
+const SLEIGH_BELL = [3870, 4630, 5410, 6290, 7230, 8110]
+
+/** A music box with sleigh bells, for as long as the lights on the roof blink. */
+function jingle(context: BaseAudioContext, start: number) {
+  for (const [beat, frequency] of CHORUS) {
+    bell(context, start + beat * BEAT, frequency, { peak: 0.07, length: 0.8 })
+  }
+
+  const rate = context.sampleRate
+  const shake = context.createBuffer(1, Math.ceil(rate * 0.16), rate)
+  const samples = shake.getChannelData(0)
+  for (const tone of SLEIGH_BELL) {
+    for (let i = 0; i < samples.length; i++) {
+      const time = i / rate
+      samples[i] =
+        (samples[i] ?? 0) +
+        Math.sin(2 * Math.PI * tone * time) * Math.min(1, time / 0.004) * Math.exp(-time / 0.035)
+    }
+  }
+  const volume = context.createGain()
+  volume.gain.value = 0.012
+  volume.connect(context.destination)
+  for (let beat = 0; beat <= 14; beat += 2) {
+    const source = context.createBufferSource()
+    source.buffer = shake
+    source.connect(volume)
+    source.start(start + beat * BEAT)
+  }
 }
 
 /** A soft bell: the note, and a quieter overtone that fades sooner. */

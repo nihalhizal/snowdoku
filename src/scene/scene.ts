@@ -26,6 +26,8 @@ interface Options {
   onSweep: () => void
   /** The player touched the plow, and it speeds up. Not called when calm. */
   onBoost: () => void
+  /** The player touched the cabin, and its lights blink. Not called when calm. */
+  onTwinkle: () => void
   /** The player touched the snowman. */
   onPoke: () => void
   /** The player woke the snowman by touching him. */
@@ -47,13 +49,13 @@ export interface Scene {
 /** Draws the scene into `host`. It listens to the game but never changes it, and does not start by itself. */
 export function createScene(
   host: HTMLElement,
-  { popDigit, onImpact, onSweep, onBoost, onPoke, onWoken }: Options,
+  { popDigit, onImpact, onSweep, onBoost, onTwinkle, onPoke, onWoken }: Options,
 ): Scene {
   const clock = createClock()
   const { ledge, ground } = createSnow()
 
   const rewards = createRewards(clock)
-  const backdrop = createBackdrop(clock, rewards)
+  const backdrop = createBackdrop(clock, rewards, onTwinkle)
   const cabin = svgElement('path', { class: 'cabin', d: CABIN_OUTLINE, fill: 'transparent' })
   cabin.addEventListener('pointerdown', backdrop.twinkle)
   const snowfall = createSnowfall(clock)

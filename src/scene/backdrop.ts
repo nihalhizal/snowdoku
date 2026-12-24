@@ -21,7 +21,7 @@ const BLINK = 900
 export const CABIN_OUTLINE = 'M38 205L205-22L372 205L316 214V264H94V214z'
 
 /** Mountains, trees and the cabin behind the board. Only the smoke and the lights change. */
-export function createBackdrop(clock: Clock, rewards: Rewards) {
+export function createBackdrop(clock: Clock, rewards: Rewards, onTwinkle: () => void) {
   const element = svgElement('svg', {
     class: 'scene-drawing scene-back',
     viewBox: `0 0 ${String(STAGE_WIDTH)} ${String(STAGE_HEIGHT)}`,
@@ -35,6 +35,7 @@ export function createBackdrop(clock: Clock, rewards: Rewards) {
   const bulbs = [...element.querySelectorAll<SVGElement>('.cabin-bulb')]
   const dimmed = bulbs.map(() => 0)
   let cancelTwinkle = () => {}
+  let heardUntil = 0
 
   const lights = [...element.querySelectorAll<SVGElement>('.cabin-light')]
 
@@ -43,6 +44,11 @@ export function createBackdrop(clock: Clock, rewards: Rewards) {
     /** Every other light on the roof goes out while its neighbors shine, and back. */
     twinkle: () => {
       if (clock.calm) return
+      // Touching again keeps the lights blinking, but does not start the tune on top of itself.
+      if (clock.now >= heardUntil) {
+        heardUntil = clock.now + TWINKLE
+        onTwinkle()
+      }
       const start = [...dimmed]
       cancelTwinkle()
       cancelTwinkle = clock.tween(TWINKLE, (p) => {

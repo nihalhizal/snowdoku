@@ -113,6 +113,8 @@ test('sound is on from the first touch, and can be turned off', async ({ page })
   // Snow and two bells with an overtone each, from the very first touch. The browser may need a
   // moment before it really plays.
   expect(await heardAfter(touch('.snowman'))).toHaveLength(5)
+  // Eleven notes with an overtone each, and eight shakes of the sleigh bells.
+  expect(await heardAfter(touch('.cabin'))).toHaveLength(30)
   expect(await heardAfter(touch('.plow'))).toEqual(['noise running'])
   expect(await heardAfter(clash)).toEqual(['noise running'])
   await page.keyboard.press('Backspace')
@@ -123,6 +125,7 @@ test('sound is on from the first touch, and can be turned off', async ({ page })
   expect(await heardAfter(toggle)).toEqual([])
   await page.keyboard.press('Escape')
   expect(await heardAfter(touch('.snowman'))).toEqual([])
+  expect(await heardAfter(touch('.cabin'))).toEqual([])
   expect(await heardAfter(clash)).toEqual([])
 
   await openSettings(page)

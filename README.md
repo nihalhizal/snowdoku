@@ -11,7 +11,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **Three lives.** A digit that is shown as wrong costs one. When they run out, start the same puzzle over or pick a new one.
 - **Write with a pen.** With an Apple Pencil or another stylus, draw digits straight into the cells, or glide over the board to move around. Unclear writing never costs a life.
 - **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend. Then a card shows your time and offers the next game.
-- **The scene answers.** Touch the snowman and his snow crunches, the plow and it speeds off in a cloud of smoke, the cabin and its lights blink.
+- **The scene answers.** Touch the snowman and his snow crunches, the plow and it speeds off in a cloud of smoke, the cabin and its lights blink to a Christmas tune.
 - **Calm by default.** The timer only counts up and stops while the page is hidden. Nothing is lost without asking first. No ads or accounts.
 - Notes, undo, full keyboard and screen reader support, Turkish and English, sound (can be turned off), installable, works offline.
 
@@ -31,7 +31,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 
 **Handwriting is compared with 25 known shapes, not sent anywhere.** The recognizer is about a hundred lines without a model or a library. It would rather ask again than guess, since a wrong guess costs a life.
 
-**No animation, i18n or audio library.** A tween, a typed dictionary and six generated sounds take a few small files.
+**No animation, i18n or audio library.** A tween, a typed dictionary and seven generated sounds take a few small files.
 
 ## Measurements
 

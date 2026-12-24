@@ -100,7 +100,7 @@ export const en: Messages = {
     calmScene: 'Calm the scene',
     calmSceneDetail: 'The snow and the characters hold still.',
     sound: 'Sound',
-    soundDetail: 'Short sounds for snowballs, the plow, the snowman and finished boxes.',
+    soundDetail: 'Short sounds for snowballs, the plow, the snowman, the cabin and finished boxes.',
     vibration: 'Vibration',
     vibrationDetail: 'A short tap when a snowball hits.',
     shortcuts: 'Keyboard shortcuts everywhere',

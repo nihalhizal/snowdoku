@@ -33,6 +33,9 @@ export function connectScene(
     onBoost: () => {
       play('engine')
     },
+    onTwinkle: () => {
+      play('jingle')
+    },
     onPoke: () => {
       play('snowSqueeze')
     },
