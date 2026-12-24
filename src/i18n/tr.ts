@@ -101,6 +101,18 @@ export const tr = {
     `${String(empty)} boş hücre, ${String(boxes)}/9 kutu bitti`,
   allDone: 'Hepsi tamam',
 
+  solved: {
+    title: 'Tebrikler!',
+    puzzle: {
+      easy: 'Kolay bulmacayı bitirdin.',
+      medium: 'Orta bulmacayı bitirdin.',
+      hard: 'Zor bulmacayı bitirdin.',
+      daily: 'Günün bulmacasını bitirdin.',
+    },
+    time: 'Süren',
+    close: 'Tahtaya bak',
+  },
+
   settings: {
     title: 'Ayarlar',
     language: 'Dil',

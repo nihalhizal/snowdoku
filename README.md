@@ -9,7 +9,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **Mistakes explain themselves.** Text says what clashes and where, next to the snow and the outline.
 - **Hints do not give the answer.** The first one names the row, column or box to look at. The second names the cell and the reason.
 - **A daily puzzle without a server.** The date is the seed, so everybody gets the same one.
-- **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend.
+- **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend. Then a card shows the time and offers the next game.
 - Notes, undo, full keyboard and screen reader support, Turkish and English, sound (off by default), installable, works offline.
 - The time you played, which stands still while the page is hidden.
 - Three lives. A digit that is shown as wrong costs one. Without lives, the puzzle starts over.

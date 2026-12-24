@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Difficulty } from '../engine/difficulty.ts'
 import { completedBoxes, isLost, isOver } from '../game/selectors.ts'
+import { type Choice, choiceName, choiceOf, CHOICES } from './choices.ts'
 import { Controls } from './Controls.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
 import { noticeText } from './noticeText.ts'
@@ -8,14 +8,10 @@ import { useDelayed } from './useDelayed.ts'
 import { useGame, useGameStore } from './useGame.ts'
 import { useMessages } from './useSettings.ts'
 
-type Choice = Difficulty | 'daily'
-
-const CHOICES: readonly Choice[] = ['easy', 'medium', 'hard', 'daily']
-
 export function Panel() {
   const text = useMessages()
   const store = useGameStore()
-  const current = useGame(({ game }): Choice => (game.daily ? 'daily' : game.puzzle.difficulty))
+  const current = useGame(({ game }) => choiceOf(game))
   const [asking, setAsking] = useState<Choice | null>(null)
   const asker = useRef<HTMLButtonElement>(null)
 
@@ -61,7 +57,7 @@ export function Panel() {
               }
             }}
           >
-            {choice === 'daily' ? text.daily : text.difficulty[choice]}
+            {choiceName(choice, text)}
           </button>
         ))}
       </div>

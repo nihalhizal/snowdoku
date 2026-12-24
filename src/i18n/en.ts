@@ -76,6 +76,18 @@ export const en: Messages = {
   progress: (empty, boxes) => `${String(empty)} empty, ${String(boxes)}/9 boxes done`,
   allDone: 'All done',
 
+  solved: {
+    title: 'Well done!',
+    puzzle: {
+      easy: 'You finished the easy puzzle.',
+      medium: 'You finished the medium puzzle.',
+      hard: 'You finished the hard puzzle.',
+      daily: 'You finished the puzzle of the day.',
+    },
+    time: 'Your time',
+    close: 'Look at the board',
+  },
+
   settings: {
     title: 'Settings',
     language: 'Language',

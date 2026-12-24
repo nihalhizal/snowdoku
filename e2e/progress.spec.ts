@@ -36,7 +36,17 @@ test('solving the puzzle brings a friend, who is still there after a reload', as
   await expect(page.locator('.cabin-light').first()).toHaveAttribute('opacity', '1.00')
   await expect(page.getByRole('button', { name: 'İpucu' })).toBeDisabled()
 
+  const dialog = page.getByRole('dialog', { name: 'Tebrikler!' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText(/Süren0:\d\d/)
+  // Opacity would make axe compare colors in the middle of the animation.
+  await dialog.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  )
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
   await page.reload()
+  await expect(dialog).toBeHidden()
   await expect(page.locator('.friend')).toHaveAttribute('visibility', 'visible')
   await expect(gifts(page)).toHaveCount(8)
 })
@@ -58,4 +68,16 @@ test('a hint leads to a cell, step by step, and fits a small phone', async ({ pa
   expect(await place()).toEqual(before)
 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
+
+test('the next game starts from the congratulations', async ({ page }) => {
+  await openSavedGame(page)
+  await fill(page, EMPTY)
+
+  await page.getByRole('dialog').getByRole('button', { name: 'Orta' }).click()
+
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('status')).toHaveText('Yeni bulmaca hazır. İyi oyunlar!')
+  await expect(page.getByRole('timer')).toHaveText(/^0:0/)
+  await expect(page.locator('.friend')).toHaveAttribute('visibility', 'hidden')
 })

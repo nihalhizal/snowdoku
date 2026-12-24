@@ -39,6 +39,7 @@ Use the Node version in `.nvmrc` (`nvm use`).
 - **Wrong but not conflicting:** no snowball; the snowman shakes his head. Can be turned off in settings, because it gives a hint. When off, nothing else may reveal it either, including the lives and the remaining-digit counts.
 - **Correction:** the plow hops to the cell, clears it and returns. Several corrections queue up.
 - **Progress:** each finished box earns a part: scarf, three buttons, two mittens, hat, pompom. The ninth lights the cabin and brings a small friend.
+- **Solved:** once the wave over the board is done, a snow-capped card congratulates the player with the time and offers the next game.
 - **Hint:** never gives the answer. First the row, column or box to look at; on the second press, the cell and the reason.
 - **Time:** counted up in the sky above the board, only while the page is visible. It never runs out.
 - **Lives:** three per game. Entering a digit that is shown as a mistake costs one; undo does not bring it back. At zero the board locks, and the player starts over or picks a new game.

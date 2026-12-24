@@ -342,3 +342,45 @@ test('three mistakes end the game, and starting over clears the board', () => {
   expect(screen.getByText('3 hakkın kaldı')).toBeTruthy()
   expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
 })
+
+describe('solving the puzzle', () => {
+  const dialog = () => screen.queryByRole('dialog', { name: 'Tebrikler!' })
+  const solve = () => {
+    PUZZLE.solution.forEach((digit, index) => {
+      if (PUZZLE.puzzle[index] !== 0) return
+      fireEvent.pointerDown(screen.getAllByRole('gridcell')[index] as HTMLElement)
+      press(String(digit))
+    })
+  }
+  const wait = (ms: number) => {
+    act(() => {
+      vi.advanceTimersByTime(ms)
+    })
+  }
+
+  test('congratulates after the celebration, with the time and the next game', async () => {
+    wait(62_000)
+    solve()
+    expect(dialog()).toBeNull()
+    wait(1500)
+
+    const shown = within(dialog() as HTMLElement)
+    expect(shown.getByText('Kolay bulmacayı bitirdin.')).toBeTruthy()
+    expect(shown.getByText('1:02')).toBeTruthy()
+
+    fireEvent.click(shown.getByRole('button', { name: 'Zor' }))
+    expect(dialog()).toBeNull()
+    await deliver(generatePuzzle(1, 'hard'))
+    expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
+    wait(5000)
+    expect(dialog()).toBeNull()
+  })
+
+  test('stays silent when the next game starts before it', async () => {
+    solve()
+    click('Zor')
+    await deliver(generatePuzzle(1, 'hard'))
+    wait(5000)
+    expect(dialog()).toBeNull()
+  })
+})
