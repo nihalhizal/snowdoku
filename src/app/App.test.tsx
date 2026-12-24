@@ -338,7 +338,7 @@ test('three mistakes end the game, and starting over clears the board', () => {
   expect(dialog.open).toBe(false)
   expect(cell('1. satır 3. sütun, boş')).toBeTruthy()
   expect(screen.getByText('3 hakkın kaldı')).toBeTruthy()
-  expect(message()).toBe('Aynı bulmaca, baştan. İyi oyunlar!')
+  expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
 })
 
 describe('solving the puzzle', () => {

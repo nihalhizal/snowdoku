@@ -140,7 +140,6 @@ export const tr = {
   notice: {
     welcome: 'Bir hücre seç ve sayı yaz. Yanlış yazarsan kardan adam sana gösterir.',
     newGame: 'Yeni bulmaca hazır. İyi oyunlar!',
-    restarted: 'Aynı bulmaca, baştan. İyi oyunlar!',
     clueLocked: 'Bu sayı bulmacayla geldi, değiştirilemez.',
     clearBeforeNotes: 'Not yazmak için önce hücreyi boşalt.',
     corrected: 'Doğrusu buymuş. Araç karı temizliyor.',

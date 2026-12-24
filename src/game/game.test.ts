@@ -254,7 +254,7 @@ describe('lives', () => {
     ] as const) {
       expect(reduce(lost, action)).toBe(lost)
     }
-    expect(reduce(lost, { type: 'restart' })).toEqual({ ...start, notice: { kind: 'restarted' } })
+    expect(reduce(lost, { type: 'restart' })).toEqual({ ...start, notice: { kind: 'newGame' } })
   })
 })
 
