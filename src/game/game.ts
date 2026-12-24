@@ -116,7 +116,7 @@ export function reduce(game: GameState, action: Action): GameState {
       return select(game, row * 9 + column)
     }
     case 'toggleNoteMode':
-      return { ...game, noteMode: !game.noteMode }
+      return isOver(game) ? game : { ...game, noteMode: !game.noteMode }
     case 'notify':
       return { ...game, notice: action.notice }
     case 'revealWrong':

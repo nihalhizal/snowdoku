@@ -244,7 +244,14 @@ describe('lives', () => {
     const lost = play({ ...start, seconds: 80 }, enter(5), enter(1), enter(3))
 
     expect(lost.lives).toBe(0)
-    for (const action of [enter(4), erase, undo, { type: 'hint' }, { type: 'tick' }] as const) {
+    for (const action of [
+      enter(4),
+      erase,
+      undo,
+      toggleNotes,
+      { type: 'hint' },
+      { type: 'tick' },
+    ] as const) {
       expect(reduce(lost, action)).toBe(lost)
     }
     expect(reduce(lost, { type: 'restart' })).toEqual({ ...start, notice: { kind: 'restarted' } })

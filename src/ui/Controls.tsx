@@ -29,6 +29,7 @@ export function Controls() {
         type="button"
         className="button tool"
         aria-pressed={noteMode}
+        disabled={solved}
         onClick={() => {
           dispatch({ type: 'toggleNoteMode' })
         }}
