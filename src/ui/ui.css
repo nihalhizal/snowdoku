@@ -673,7 +673,10 @@
      */
     .stage {
       aspect-ratio: 960 / 1300;
-      --board-and-all: calc((100svh - 256px - var(--space-top) - var(--space-bottom)) * 960 / 1300);
+      --panel: 256px;
+      --board-and-all: calc(
+        (100svh - var(--panel) - var(--space-top) - var(--space-bottom)) * 960 / 1300
+      );
       --board-and-keys: calc((100svh - 170px - var(--safe-top)) * 960 / 1300);
       width: min(100%, max(290px, var(--board-and-all), min(360px, var(--board-and-keys))));
     }
@@ -738,6 +741,50 @@
 
     .key-erase::before {
       display: none;
+    }
+  }
+
+  /* Tablets held upright: the same layout, with larger text and buttons. */
+  @media (min-width: 600px) and (max-width: 820px) and (min-height: 800px) {
+    .stage {
+      --panel: 278px;
+    }
+
+    .panel {
+      max-width: 620px;
+    }
+
+    .message {
+      min-height: 48px;
+      font-size: 18px;
+      line-height: 24px;
+    }
+
+    .key {
+      min-height: 54px;
+      font-size: 25px;
+    }
+
+    .key small {
+      height: 15px;
+      font-size: 15px;
+    }
+
+    .key-erase,
+    .tool {
+      min-height: 48px;
+      font-size: 18px;
+    }
+
+    .levels .button,
+    .footer > .button {
+      min-height: 46px;
+      padding: 0 20px;
+      font-size: 18px;
+    }
+
+    .progress {
+      font-size: 17px;
     }
   }
 }
