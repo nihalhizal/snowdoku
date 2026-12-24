@@ -286,8 +286,12 @@
   }
 
   .tool {
-    grid-column: span 5;
+    grid-column: span 6;
     padding: 0 2px;
+  }
+
+  .tool-hint {
+    grid-column: span 8;
   }
 
   .button-primary {
@@ -704,10 +708,14 @@
 
     .key-erase,
     .tool {
-      grid-column: span 9;
+      grid-column: span 11;
       min-height: 44px;
       border-radius: 12px;
       font-size: 14px;
+    }
+
+    .tool-hint {
+      grid-column: span 12;
     }
 
     /* Erase sits among the tools here, so it looks like one. */

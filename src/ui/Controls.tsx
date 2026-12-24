@@ -9,7 +9,6 @@ export function Controls() {
   const noteMode = useGame(({ game }) => game.noteMode)
   const solved = useGame(({ game }) => isSolved(game))
   const canUndo = useGame(({ game }) => game.past.length > 0)
-  const canRedo = useGame(({ game }) => game.future.length > 0)
 
   return (
     <div className="controls" role="group" aria-label={text.controls}>
@@ -48,17 +47,7 @@ export function Controls() {
       </button>
       <button
         type="button"
-        className="button tool"
-        disabled={!canRedo || solved}
-        onClick={() => {
-          dispatch({ type: 'redo' })
-        }}
-      >
-        {text.redo}
-      </button>
-      <button
-        type="button"
-        className="button button-primary tool"
+        className="button button-primary tool tool-hint"
         disabled={solved}
         onClick={() => {
           dispatch({ type: 'hint' })

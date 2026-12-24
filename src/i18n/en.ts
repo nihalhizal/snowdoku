@@ -66,7 +66,6 @@ export const en: Messages = {
   erase: 'Erase',
   notes: 'Notes',
   undo: 'Undo',
-  redo: 'Redo',
   hint: 'Hint',
 
   newGame: 'New game',

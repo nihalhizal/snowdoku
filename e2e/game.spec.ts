@@ -97,7 +97,7 @@ for (const [width, height] of [
     await page.keyboard.press(String((GAME.puzzle.solution[FIRST_EMPTY] ?? 0) === 1 ? 2 : 1))
 
     await expect(page.getByRole('grid')).toBeInViewport({ ratio: 1 })
-    for (const name of [/^1,/, /^9,/, 'Sil', 'Not', 'Geri al', 'Yinele', 'İpucu']) {
+    for (const name of [/^1,/, /^9,/, 'Sil', 'Not', 'Geri al', 'İpucu']) {
       await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
     }
     const overflow = await page.evaluate(

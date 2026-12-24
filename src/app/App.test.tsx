@@ -115,9 +115,7 @@ describe('playing', () => {
     click('Geri al')
     expect(cell('1. satır 4. sütun, boş')).toBeTruthy()
 
-    click('Yinele')
-    expect(cell('1. satır 4. sütun, 6')).toBeTruthy()
-
+    click(/^6/)
     click('Sil')
     expect(cell('1. satır 4. sütun, boş')).toBeTruthy()
 

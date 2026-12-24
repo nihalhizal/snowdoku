@@ -90,7 +90,6 @@ export const tr = {
   erase: 'Sil',
   notes: 'Not',
   undo: 'Geri al',
-  redo: 'Yinele',
   hint: 'İpucu',
 
   newGame: 'Yeni oyun',
