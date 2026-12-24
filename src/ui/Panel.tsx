@@ -21,8 +21,9 @@ export function Panel() {
   }
   const answer = (act?: () => void) => () => {
     setAsking(null)
-    act?.()
+    // Before acting, because focus scrolls to the button and a new game scrolls back to the board.
     asker.current?.focus()
+    act?.()
   }
 
   return (
