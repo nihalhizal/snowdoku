@@ -179,26 +179,29 @@ describe('starting a new game', () => {
     press('4')
     click('Zor')
 
-    expect(screen.getByText('Bu oyun silinecek. Yeni oyuna başlansın mı?')).toBeTruthy()
-    expect(document.activeElement).toBe(button('Vazgeç'))
+    expect(screen.getByRole('dialog', { name: 'Bu oyun bitsin mi?' })).toBeTruthy()
+    expect(document.activeElement).toBe(button('Oyuna devam et'))
+    // Only the level that is being played can be played again.
+    expect(screen.queryByRole('button', { name: 'Aynı bulmacaya baştan başla' })).toBeNull()
 
-    click('Vazgeç')
-    expect(screen.queryByRole('button', { name: 'Vazgeç' })).toBeNull()
+    click('Oyuna devam et')
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(button('Zor'))
     expect(cell('1. satır 3. sütun, 4')).toBeTruthy()
 
     click('Zor')
-    click('Başlat')
+    click('Yeni oyun: Zor')
     await deliver(next)
     expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
   })
 
-  test('Escape cancels the question', () => {
+  test('offers to start the same puzzle over', () => {
     press('4')
-    click('Zor')
-    fireEvent.keyDown(button('Vazgeç'), { key: 'Escape' })
+    click('Kolay')
+    click('Aynı bulmacaya baştan başla')
 
-    expect(screen.queryByRole('button', { name: 'Vazgeç' })).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(cell('1. satır 3. sütun, boş')).toBeTruthy()
   })
 
   test('mentions the wait only when it is noticeable', async () => {

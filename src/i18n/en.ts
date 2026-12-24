@@ -72,9 +72,13 @@ export const en: Messages = {
   newGame: 'New game',
   difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
   daily: 'Daily',
-  confirmNewGame: 'This game will be lost. Start a new one?',
-  start: 'Start',
-  cancel: 'Cancel',
+  confirm: {
+    title: 'End this game?',
+    detail: 'A new game replaces this one, and your progress is lost.',
+    start: (choice: string) => `New game: ${choice}`,
+    restart: 'Start this puzzle over',
+    cancel: 'Keep playing',
+  },
   preparing: 'Preparing a new puzzle…',
 
   progress: (empty, boxes) => `${String(empty)} empty, ${String(boxes)}/9 boxes done`,

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { completedBoxes, isOver } from '../game/selectors.ts'
 import { type Choice, choiceName, choiceOf, CHOICES } from './choices.ts'
+import { ConfirmDialog } from './ConfirmDialog.tsx'
 import { Controls } from './Controls.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
 import { noticeText } from './noticeText.ts'
@@ -16,27 +17,18 @@ export function Panel() {
   const asker = useRef<HTMLButtonElement>(null)
 
   const start = (next: Choice) => {
-    setAsking(null)
     void store.getState().newGame(next)
   }
-  const cancel = () => {
+  const answer = (act?: () => void) => () => {
     setAsking(null)
+    act?.()
     asker.current?.focus()
   }
 
   return (
     <div className="panel">
       <div className="message">
-        <Message hidden={asking !== null} />
-        {asking && (
-          <ConfirmNewGame
-            onStart={() => {
-              start(asking)
-              asker.current?.focus()
-            }}
-            onCancel={cancel}
-          />
-        )}
+        <Message />
       </div>
       <Controls />
       <div className="levels" role="group" aria-label={text.newGame}>
@@ -64,11 +56,23 @@ export function Panel() {
         <Progress />
         <SettingsDialog />
       </div>
+      {asking && (
+        <ConfirmDialog
+          choice={asking}
+          onStart={answer(() => {
+            start(asking)
+          })}
+          onRestart={answer(() => {
+            store.getState().dispatch({ type: 'restart' })
+          })}
+          onCancel={answer()}
+        />
+      )}
     </div>
   )
 }
 
-function Message({ hidden }: { hidden: boolean }) {
+function Message() {
   const text = useMessages()
   const notice = useGame(({ game }) => game.notice)
   const waiting = useDelayed(
@@ -78,36 +82,7 @@ function Message({ hidden }: { hidden: boolean }) {
   const message = waiting ? text.preparing : noticeText(notice, text)
 
   // Stays mounted, because screen readers only announce changes inside a live region.
-  return <p role="status">{hidden ? '' : message}</p>
-}
-
-function ConfirmNewGame({ onStart, onCancel }: { onStart: () => void; onCancel: () => void }) {
-  const text = useMessages()
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [onCancel])
-
-  return (
-    <div className="confirm" role="group" aria-labelledby="confirm-new-game">
-      <p id="confirm-new-game">{text.confirmNewGame}</p>
-      <button type="button" className="button button-primary" onClick={onStart}>
-        {text.start}
-      </button>
-      <button type="button" className="button" ref={focusOnMount} onClick={onCancel}>
-        {text.cancel}
-      </button>
-    </div>
-  )
-}
-
-const focusOnMount = (element: HTMLElement | null) => {
-  element?.focus()
+  return <p role="status">{message}</p>
 }
 
 function Progress() {

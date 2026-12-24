@@ -124,7 +124,7 @@ for (const [width, height] of [
     await page.keyboard.press(String((GAME.puzzle.solution[FIRST_EMPTY] ?? 0) === 1 ? 2 : 1))
     expect(await overflow()).toBe(0)
     await page.getByRole('button', { name: 'Zor' }).click()
-    await expect(page.getByRole('button', { name: 'Başla' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Yeni oyun: Zor' })).toBeVisible()
     expect(await overflow()).toBe(0)
   })
 }
@@ -142,8 +142,17 @@ test('has no accessibility violations that axe can detect', async ({ page }) => 
   await cell(page, EMPTY_CELLS[1] ?? 0).focus()
   await page.keyboard.press(String(((GAME.puzzle.solution[EMPTY_CELLS[1] ?? 0] ?? 1) % 9) + 1))
   await page.getByRole('button', { name: 'Zor' }).click()
-  await expect(page.getByRole('button', { name: 'Vazgeç' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Oyuna devam et' })).toBeFocused()
+  const dialog = page.getByRole('dialog', { name: 'Bu oyun bitsin mi?' })
+  // Opacity would make axe compare colors in the middle of the animation.
+  await dialog.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  )
   expect(await violations()).toEqual([])
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Zor' })).toBeFocused()
 })
 
 test('after three mistakes the game is over, even after a reload', async ({ page }) => {

@@ -96,9 +96,13 @@ export const tr = {
   newGame: 'Yeni oyun',
   difficulty: { easy: 'Kolay', medium: 'Orta', hard: 'Zor' },
   daily: 'Günlük',
-  confirmNewGame: 'Bu oyun silinecek. Yeni oyuna başlansın mı?',
-  start: 'Başlat',
-  cancel: 'Vazgeç',
+  confirm: {
+    title: 'Bu oyun bitsin mi?',
+    detail: 'Yeni oyuna geçersen bu oyundaki ilerlemen silinir.',
+    start: (choice: string) => `Yeni oyun: ${choice}`,
+    restart: 'Aynı bulmacaya baştan başla',
+    cancel: 'Oyuna devam et',
+  },
   preparing: 'Yeni bulmaca hazırlanıyor…',
 
   progress: (empty: number, boxes: number) =>

@@ -230,18 +230,6 @@
     text-wrap: balance;
   }
 
-  .confirm {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .confirm p {
-    flex-basis: 100%;
-  }
-
   .controls {
     display: grid;
     grid-template-columns: repeat(20, minmax(0, 1fr));
@@ -449,6 +437,12 @@
   .card-main {
     width: 100%;
     margin-bottom: 14px;
+  }
+
+  .card-choices {
+    display: grid;
+    gap: 8px;
+    margin: 16px 0 6px;
   }
 
   .card-close {
@@ -695,18 +689,6 @@
       min-height: 40px;
       font-size: 14px;
       line-height: 20px;
-    }
-
-    .confirm {
-      flex-wrap: nowrap;
-    }
-
-    .confirm p {
-      flex-basis: auto;
-    }
-
-    .confirm .button {
-      min-height: 40px;
     }
 
     .controls {
