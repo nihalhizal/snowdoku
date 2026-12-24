@@ -62,6 +62,13 @@ export function connectScene(
     scene.wake()
     if (settings.getState().settings.sound) player.unlock()
   }
+  // After the first paint.
+  const preparing = window.setTimeout(() => {
+    if (settings.getState().settings.sound) player.prepare()
+  })
+  stops.push(() => {
+    window.clearTimeout(preparing)
+  })
   // Some phones do not count the start of a touch as permission for sound, only its end.
   for (const type of ['pointerdown', 'pointerup', 'keydown'] as const) {
     // Before the scene hears of it, so that the very first touch can already be heard.

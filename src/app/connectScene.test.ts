@@ -6,7 +6,12 @@ import { createGameStore, type GameStore } from '../game/store.ts'
 import { createSettingsStore, defaultSettings, type SettingsStore } from '../settings/settings.ts'
 import { connectScene } from './connectScene.ts'
 
-const player = vi.hoisted(() => ({ unlock: vi.fn(), play: vi.fn(), close: vi.fn() }))
+const player = vi.hoisted(() => ({
+  prepare: vi.fn(),
+  unlock: vi.fn(),
+  play: vi.fn(),
+  close: vi.fn(),
+}))
 vi.mock('../sound/player.ts', () => ({ createSoundPlayer: () => player }))
 
 const PUZZLE = generatePuzzle(2026, 'easy')
@@ -16,6 +21,7 @@ let stop: () => void
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   const never = () => new Promise<never>(() => {})
   store = createGameStore(createGame(PUZZLE), { take: never, takeDaily: never })
   settings = createSettingsStore(defaultSettings(['tr']))
@@ -23,6 +29,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   stop()
+  vi.useRealTimers()
 })
 
 const sounds = () => player.play.mock.calls.map(([sound]) => sound as string)
@@ -37,9 +44,18 @@ const solve = () => {
 test('is silent when sound is off, and does not even ask for it', () => {
   settings.getState().change({ sound: false })
   window.dispatchEvent(new Event('pointerup'))
+  vi.advanceTimersByTime(10)
   solve()
+  expect(player.prepare).not.toHaveBeenCalled()
   expect(player.unlock).not.toHaveBeenCalled()
   expect(sounds()).toEqual([])
+})
+
+test('prepares the sound before the first touch', () => {
+  expect(player.prepare).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(10)
+  expect(player.prepare).toHaveBeenCalledTimes(1)
+  expect(player.unlock).not.toHaveBeenCalled()
 })
 
 test('rings once for each box, and plays the melody instead for the last one', () => {
