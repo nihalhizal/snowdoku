@@ -30,7 +30,10 @@ export function ConfirmDialog({ choice, onStart, onRestart, onCancel }: Props) {
       <h2 id={title}>{text.confirm.title}</h2>
       <p>{text.confirm.detail}</p>
       <div className="card-choices">
-        <button type="button" className="button button-primary" onClick={onStart}>
+        <button ref={cancel} type="button" className="button button-primary" onClick={onCancel}>
+          {text.confirm.cancel}
+        </button>
+        <button type="button" className="button" onClick={onStart}>
           {text.confirm.start(text.difficulty[choice])}
         </button>
         {choice === current && (
@@ -38,9 +41,6 @@ export function ConfirmDialog({ choice, onStart, onRestart, onCancel }: Props) {
             {text.confirm.restart}
           </button>
         )}
-        <button ref={cancel} type="button" className="button" onClick={onCancel}>
-          {text.confirm.cancel}
-        </button>
       </div>
     </Card>
   )
