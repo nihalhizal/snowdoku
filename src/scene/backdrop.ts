@@ -12,7 +12,15 @@ const PINES = [
   1980, 2240, 2500,
 ]
 
-/** Mountains, trees and the cabin behind the board. Only the smoke and the window lights change. */
+const BULBS = 15
+const TWINKLE = 3600
+/** Slow enough to stay far from the three flashes per second that can be harmful. */
+const BLINK = 900
+
+/** Covers the cabin. The backdrop lies behind the page, so it cannot be touched itself. */
+export const CABIN_OUTLINE = 'M38 205L205-22L372 205L316 214V264H94V214z'
+
+/** Mountains, trees and the cabin behind the board. Only the smoke and the lights change. */
 export function createBackdrop(clock: Clock, rewards: Rewards) {
   const element = svgElement('svg', {
     class: 'scene-drawing scene-back',
@@ -24,11 +32,34 @@ export function createBackdrop(clock: Clock, rewards: Rewards) {
   const clouds = [0, 1, 2, 3].map(() => svgElement('circle', { fill: '#c9c6f7' }))
   smoke.append(...clouds)
 
+  const bulbs = [...element.querySelectorAll<SVGElement>('.cabin-bulb')]
+  const dimmed = bulbs.map(() => 0)
+  let cancelTwinkle = () => {}
+
   const lights = [...element.querySelectorAll<SVGElement>('.cabin-light')]
 
   return {
     element,
+    /** Every other light on the roof goes out while its neighbors shine, and back. */
+    twinkle: () => {
+      if (clock.calm) return
+      const start = [...dimmed]
+      cancelTwinkle()
+      cancelTwinkle = clock.tween(TWINKLE, (p) => {
+        // Fades in and out, so that touching again never makes the lights jump.
+        const strength = Math.min(1, p * 10, (1 - p) * 10)
+        const wave = Math.sin((p * TWINKLE * Math.PI * 2) / BLINK)
+        dimmed.forEach((_, index) => {
+          const target = ((index % 2 === 0 ? wave : -wave) + 1) / 2
+          const settled = p < 0.1 ? lerp(start[index] ?? 0, target, strength) : target * strength
+          dimmed[index] = settled
+        })
+      })
+    },
     draw() {
+      bulbs.forEach((bulb, index) => {
+        draw(bulb, 'opacity', (1 - 0.85 * (dimmed[index] ?? 0)).toFixed(2))
+      })
       for (const light of lights) draw(light, 'opacity', rewards.lights().toFixed(2))
       clouds.forEach((cloud, index) => {
         const t = clock.calm ? (index + 1) / 5 : (clock.now / 5200 + index / 4) % 1
@@ -128,7 +159,7 @@ function lightString() {
   const ridgeTop = { x: 205, y: 18 }
   const right = { x: 348, y: 196 }
 
-  return Array.from({ length: 15 }, (_, k) => {
+  return Array.from({ length: BULBS }, (_, k) => {
     const onLeft = k < 7
     const u = onLeft ? k / 7 : k / 7 - 1
     const [a, b] = onLeft ? [left, ridgeTop] : [ridgeTop, right]
@@ -136,7 +167,7 @@ function lightString() {
     const inward = k === 7 ? 0 : onLeft ? 16 : -16
     const x = n(lerp(a.x, b.x, u) + inward)
     const y = n(lerp(a.y, b.y, u) + 27 + Math.sin(u * Math.PI * 3) * 3)
-    return `<circle cx="${x}" cy="${y}" r="9" fill="#ffb25e" opacity=".35"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffe9b0"/>`
+    return `<g class="cabin-bulb"><circle cx="${x}" cy="${y}" r="9" fill="#ffb25e" opacity=".35"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffe9b0"/></g>`
   }).join('')
 }
 

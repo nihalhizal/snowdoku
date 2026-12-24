@@ -57,3 +57,44 @@ describe('scene', () => {
     expect(host.childElementCount).toBe(0)
   })
 })
+
+describe('the lights on the roof', () => {
+  const lights = () =>
+    [...host.querySelectorAll('.cabin-bulb')].map((bulb) => Number(bulb.getAttribute('opacity')))
+  const touch = () => {
+    host.querySelector('.cabin')?.dispatchEvent(new Event('pointerdown'))
+  }
+
+  test('blink in turns when the cabin is touched, and then shine again', () => {
+    run(16)
+    expect(new Set(lights())).toEqual(new Set([1]))
+
+    touch()
+    run(1100)
+    const [first = 0, second = 0] = lights()
+    expect(Math.abs(first - second)).toBeGreaterThan(0.5)
+
+    run(4000)
+    expect(new Set(lights())).toEqual(new Set([1]))
+  })
+
+  test('never jump, whenever the cabin is touched again', () => {
+    let before = lights()
+    for (let frame = 0; frame < 400; frame++) {
+      if (frame % 37 === 0) touch()
+      scene.advance(16)
+      const now = lights()
+      now.forEach((light, index) => {
+        expect(Math.abs(light - (before[index] ?? 1))).toBeLessThan(0.15)
+      })
+      before = now
+    }
+  })
+
+  test('stay on when calm', () => {
+    scene.setCalm(true)
+    touch()
+    run(500)
+    expect(new Set(lights())).toEqual(new Set([1]))
+  })
+})

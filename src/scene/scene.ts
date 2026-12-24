@@ -1,7 +1,7 @@
 import { createRng } from '../engine/rng.ts'
 import type { GameEvent } from '../game/events.ts'
 import { BOARD_TOP, FLOOR, type Point, STAGE_HEIGHT, STAGE_WIDTH } from '../layout/stage.ts'
-import { createBackdrop } from './backdrop.ts'
+import { CABIN_OUTLINE, createBackdrop } from './backdrop.ts'
 import { createClock } from './clock.ts'
 import { createCovers } from './covers.ts'
 import { createDirector } from './director.ts'
@@ -50,6 +50,8 @@ export function createScene(
 
   const rewards = createRewards(clock)
   const backdrop = createBackdrop(clock, rewards)
+  const cabin = svgElement('path', { class: 'cabin', d: CABIN_OUTLINE, fill: 'transparent' })
+  cabin.addEventListener('pointerdown', backdrop.twinkle)
   const snowfall = createSnowfall(clock)
   const front = svgElement('svg', {
     class: 'scene-drawing scene-front',
@@ -100,6 +102,7 @@ export function createScene(
   })
 
   front.append(
+    cabin,
     covers,
     marks,
     ledgeSnow,
