@@ -7,6 +7,7 @@ import { createSnowfield } from './snowfield.ts'
 let clock: Clock
 let plow: Plow
 const puff = vi.fn()
+const smoke = vi.fn()
 const makeSnow = () =>
   createSnowfield({
     from: 0,
@@ -24,9 +25,10 @@ const step = () => {
 
 beforeEach(() => {
   puff.mockClear()
+  smoke.mockClear()
   clock = createClock()
   snow = makeSnow()
-  plow = createPlow({ clock, snow, puff })
+  plow = createPlow({ clock, snow, puff, smoke })
 })
 
 describe('idle plow', () => {
@@ -87,7 +89,7 @@ test('sent home at any moment, it continues from where it is', () => {
   }
   for (let frames = 1; frames < 130; frames += 4) {
     clock = createClock()
-    plow = createPlow({ clock, snow: makeSnow(), puff })
+    plow = createPlow({ clock, snow: makeSnow(), puff, smoke })
     plow.enqueue(job)
     for (let frame = 0; frame < frames; frame++) step()
 
@@ -101,4 +103,70 @@ test('sent home at any moment, it continues from where it is', () => {
     expect(Math.abs(after.tilt - before.tilt)).toBeLessThan(3)
     expect(Math.abs(after.squash - before.squash)).toBeLessThan(0.06)
   }
+})
+
+describe('touched', () => {
+  const travel = (frames: number) => {
+    const start = plow.pose().x
+    for (let frame = 0; frame < frames; frame++) step()
+    return Math.abs(plow.pose().x - start)
+  }
+
+  test('it speeds up with smoke behind it, and slows down again', () => {
+    const usual = travel(60)
+    expect(smoke).not.toHaveBeenCalled()
+
+    plow.boost()
+    expect(travel(60)).toBeGreaterThan(usual * 3)
+    expect(plow.pose().tilt).toBeLessThan(-4)
+    expect(smoke.mock.calls.length).toBeGreaterThan(10)
+
+    travel(120)
+    smoke.mockClear()
+    expect(travel(60)).toBeCloseTo(usual, 0)
+    expect(smoke).not.toHaveBeenCalled()
+  })
+
+  test('the smoke comes out behind it in both directions', () => {
+    const seen = new Set<number>()
+    smoke.mockImplementation(({ x }: { x: number }) => {
+      const { x: front, direction } = plow.pose()
+      expect((front - x) * direction).toBeGreaterThan(30)
+      seen.add(direction)
+    })
+    for (let touch = 0; touch < 6; touch++) {
+      plow.boost()
+      travel(100)
+      expect(plow.pose().x).toBeGreaterThan(90)
+      expect(plow.pose().x).toBeLessThan(910)
+    }
+    smoke.mockReset()
+    expect(seen).toEqual(new Set([1, -1]))
+  })
+
+  test('it leaves its rest at the end of the road, facing back', () => {
+    while (puff.mock.calls.length === 0) step()
+    plow.boost()
+    expect(plow.pose().direction).toBe(-1)
+    expect(travel(30)).toBeGreaterThan(50)
+  })
+
+  test('it ignores touches while it clears a cell, and when calm', () => {
+    const nothing = () => {}
+    const center = cellCenter(20)
+    plow.enqueue({ center, onStart: nothing, onArrive: nothing, onSweep: nothing, onDone: nothing })
+    for (let frame = 0; frame < 20; frame++) step()
+    expect(plow.pose().busy).toBe(true)
+    plow.boost()
+    while (plow.pose().busy) step()
+    step()
+    expect(smoke).not.toHaveBeenCalled()
+    expect(plow.pose().tilt).toBeCloseTo(0)
+
+    clock.setCalm(true)
+    const still = plow.pose()
+    plow.boost()
+    travel(50)
+    expect(plow.pose()).toEqual(still)
+  })
 })

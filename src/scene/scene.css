@@ -43,6 +43,10 @@
 
   .snowman {
     pointer-events: auto;
+  }
+
+  .snowman,
+  .plow {
     cursor: pointer;
     touch-action: manipulation;
   }

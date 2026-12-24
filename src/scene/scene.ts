@@ -6,7 +6,7 @@ import { createClock } from './clock.ts'
 import { createCovers } from './covers.ts'
 import { createDirector } from './director.ts'
 import { createFriendView } from './friendView.ts'
-import { createParticles, type Puff } from './particles.ts'
+import { createParticles, type Puff, type Smoke } from './particles.ts'
 import { createPlow } from './plow.ts'
 import { createPlowView } from './plowView.ts'
 import { createRewards } from './rewards.ts'
@@ -68,12 +68,15 @@ export function createScene(
   const puff: Puff = (options) => {
     if (!clock.calm) particles.puff(options)
   }
+  const smoke: Smoke = (options) => {
+    if (!clock.calm) particles.smoke(options)
+  }
   const covers = svgElement('g')
   const marks = svgElement('g')
   const flying = svgElement('g')
 
   const snowman = createSnowman(clock)
-  const plow = createPlow({ clock, snow: ground, puff })
+  const plow = createPlow({ clock, snow: ground, puff, smoke })
   const snowmanView = createSnowmanView(snowman, rewards, clock, onWoken)
   const friendView = createFriendView(rewards, snowman.x + 118)
   const plowView = createPlowView(plow, clock)

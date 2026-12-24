@@ -6,6 +6,7 @@ const WHEELS = [-44, -21, 2, 25]
 const SCALE = 0.86
 
 const ARTWORK = `
+  <rect x="-75" y="-96" width="165" height="130" fill="transparent"/>
   <path data-part="pile" fill="#fff"/><ellipse cx="0" cy="0" rx="62" ry="6" fill="#5963bb" opacity=".3"/>
   <rect x="-58" y="-24" width="96" height="24" rx="12" fill="#2c2a5c"/>
   <g data-part="wheels" fill="#aab2ee"></g>
@@ -16,7 +17,8 @@ const ARTWORK = `
   <path d="M42-20L58-12" stroke="#2c2a5c" stroke-width="7"/><path d="M56-46Q72-24 62 0H74Q84-26 66-48z" fill="#ffc64f"/>`
 
 export function createPlowView(plow: Plow, clock: Clock) {
-  const element = svgGroup(ARTWORK)
+  const element = svgGroup(ARTWORK, 'plow')
+  element.addEventListener('pointerdown', plow.boost)
   const pile = part(element, 'pile')
   const bird = part(element, 'bird')
 
@@ -31,12 +33,14 @@ export function createPlowView(plow: Plow, clock: Clock) {
   return {
     element,
     draw() {
-      const { x, y, direction, tilt, squash, pile: size, spin } = plow.pose()
+      const { x, y, direction, tilt, squash, pile: size, spin, busy } = plow.pose()
       draw(
         element,
         'transform',
         `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(tilt * direction).toFixed(2)}) scale(${(direction * SCALE * (1 + squash)).toFixed(4)} ${(SCALE * (1 - squash)).toFixed(4)})`,
       )
+      // On the board it must not catch what is meant for a cell.
+      draw(element, 'pointer-events', busy ? 'none' : 'auto')
       for (const spoke of spokes) draw(spoke, 'transform', `rotate(${spin.toFixed(1)})`)
       const bob = clock.calm ? 0 : Math.sin(clock.now / 170) * 1.2
       draw(bird, 'transform', `translate(0 ${bob.toFixed(2)})`)

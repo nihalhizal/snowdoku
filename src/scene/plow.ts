@@ -1,7 +1,7 @@
 import { FLOOR, type Point } from '../layout/stage.ts'
 import type { Clock } from './clock.ts'
 import { arch, clamp, easeInOut, lerp } from './math.ts'
-import type { Puff } from './particles.ts'
+import type { Puff, Smoke } from './particles.ts'
 import { play } from './play.ts'
 import type { Snowfield } from './snowfield.ts'
 
@@ -12,6 +12,10 @@ const TURN_WHEN_LEFT = 700
 /** From the plow's center to the front of its blade. */
 const BLADE = 62
 const HALF_COVER = 51
+/** How long one touch keeps the plow fast, and how many times faster it gets. */
+const BOOST = 1600
+const BOOST_SPEED = 4.5
+const SMOKE_EVERY = 45
 
 export interface PlowPose {
   x: number
@@ -23,6 +27,8 @@ export interface PlowPose {
   pile: number
   /** Rotation of the wheels in degrees. */
   spin: number
+  /** It is clearing a cell, and cannot be hurried. */
+  busy: boolean
 }
 
 /** One covered cell to clear. */
@@ -43,6 +49,8 @@ export interface Plow {
   withdraw: (job: PlowJob) => boolean
   /** Drops all jobs and returns to the road. */
   abandon: () => void
+  /** Speeds up for a moment, with smoke. Every call makes it last longer. */
+  boost: () => void
   advance: (ms: number) => void
   pose: () => PlowPose
 }
@@ -54,9 +62,10 @@ interface Options {
   clock: Clock
   snow: Snowfield
   puff: Puff
+  smoke: Smoke
 }
 
-export function createPlow({ clock, snow, puff }: Options): Plow {
+export function createPlow({ clock, snow, puff, smoke }: Options): Plow {
   let state: State = { kind: 'driving' }
   let jobs: PlowJob[] = []
   let cancelWork = () => {}
@@ -68,25 +77,63 @@ export function createPlow({ clock, snow, puff }: Options): Plow {
   let squash = 0
   let pile = 0
   let spin = 0
+  let boostLeft = 0
+  /** How much of the extra speed it has reached, from 0 to 1. */
+  let throttle = 0
+  let smokeIn = 0
 
   function drive(ms: number) {
-    x += direction * ms * SPEED
+    boostLeft = Math.max(0, boostLeft - ms)
+    // Picks up speed quickly and rolls out slowly.
+    throttle = lerp(
+      throttle,
+      boostLeft > 0 ? 1 : 0,
+      Math.min(1, ms * (boostLeft > 0 ? 0.012 : 0.004)),
+    )
+    if (throttle < 0.01) throttle = 0
+    const speed = SPEED * lerp(1, BOOST_SPEED, throttle)
+    if (throttle > 0.25) trailSmoke(ms, speed)
+
+    x += direction * ms * speed
+    // The nose lifts.
+    tilt = 0 - throttle * 6
     y = FLOOR - Math.abs(Math.sin(clock.now / 90)) * 1.1
-    spin = (spin + direction * ms * 0.4) % 360
+    spin = (spin + direction * ms * speed * 7) % 360
     pile = lerp(pile, 0.45, ms * 0.002)
     snow.clear(x, ms)
 
     if (direction === 1 ? x > ROAD.to : x < ROAD.from) {
-      state = { kind: 'resting', left: REST, turned: false }
+      const fast = boostLeft > 0
       pile = 0
-      puff({ x: x + direction * 80, y: FLOOR - 10, count: 7, speed: 0.12 })
+      puff({
+        x: x + direction * 80,
+        y: FLOOR - 10,
+        count: fast ? 14 : 7,
+        speed: fast ? 0.24 : 0.12,
+      })
+      if (fast) turn()
+      else {
+        state = { kind: 'resting', left: REST, turned: false }
+        tilt = throttle = 0
+      }
     }
+  }
+
+  const turn = () => {
+    direction = direction === 1 ? -1 : 1
+  }
+
+  function trailSmoke(ms: number, speed: number) {
+    smokeIn -= ms
+    if (smokeIn > 0) return
+    smokeIn = SMOKE_EVERY
+    smoke({ x: x - direction * 56, y: y - 16, vx: direction * speed * 0.25 })
   }
 
   function rest(ms: number, { left, turned }: Extract<State, { kind: 'resting' }>) {
     const now = left - ms
     const turns = !turned && now <= TURN_WHEN_LEFT
-    if (turns) direction = direction === 1 ? -1 : 1
+    if (turns) turn()
     state = now > 0 ? { kind: 'resting', left: now, turned: turned || turns } : { kind: 'driving' }
   }
 
@@ -100,6 +147,7 @@ export function createPlow({ clock, snow, puff }: Options): Plow {
       return
     }
     state = { kind: 'working' }
+    boostLeft = throttle = 0
     direction = 1
     job.onStart()
     cancelWork = play(clock, [
@@ -187,12 +235,23 @@ export function createPlow({ clock, snow, puff }: Options): Plow {
       pile = 0
       cancelWork = play(clock, returnToRoad(x))
     },
+    boost() {
+      if (clock.calm || state.kind === 'working') return
+      if (state.kind === 'resting') {
+        if (!state.turned) turn()
+        state = { kind: 'driving' }
+      }
+      boostLeft = Math.min(boostLeft + BOOST, 2 * BOOST)
+    },
     advance(ms) {
-      if (clock.calm) return
+      if (clock.calm) {
+        if (state.kind === 'driving') boostLeft = throttle = tilt = 0
+        return
+      }
       if (state.kind === 'driving') drive(ms)
       else if (state.kind === 'resting') rest(ms, state)
       else spin = (spin + ms * 0.7) % 360
     },
-    pose: () => ({ x, y, direction, tilt, squash, pile, spin }),
+    pose: () => ({ x, y, direction, tilt, squash, pile, spin, busy: state.kind === 'working' }),
   }
 }

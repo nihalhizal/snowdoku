@@ -78,6 +78,23 @@ test('the snowman is happy when touched', async ({ page }) => {
   await expect(mouth).toHaveAttribute('d', smile ?? '')
 })
 
+test('the plow speeds up when touched, and leaves smoke behind', async ({ page }) => {
+  await page.goto('/')
+  const x = async () =>
+    Number(
+      /translate\(([\d.]+)/.exec(
+        (await page.locator('.plow').getAttribute('transform')) ?? '',
+      )?.[1],
+    )
+  const before = await x()
+
+  await page.locator('.plow').click({ force: true })
+
+  await expect(page.locator('circle[fill="#c9c6f7"][r]').nth(8)).toBeAttached()
+  // On its own it needs over two seconds for this.
+  await expect.poll(x, { timeout: 1800 }).toBeGreaterThan(before + 130)
+})
+
 test('nothing moves when the player prefers reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
