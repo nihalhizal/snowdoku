@@ -110,9 +110,9 @@ test('sound is on from the first touch, and can be turned off', async ({ page })
     await expect(page.locator('.clash')).toHaveCount(1)
   }
 
-  // Snow and two bells with an overtone each, from the very first touch. The browser may need a
-  // moment before it really plays.
-  expect(await heardAfter(touch('.snowman'))).toHaveLength(5)
+  // A voice and a breath, from the very first touch. The browser may need a moment before it
+  // really plays.
+  expect(await heardAfter(touch('.snowman'))).toHaveLength(2)
   // Eleven notes with an overtone each, and eight shakes of the sleigh bells.
   expect(await heardAfter(touch('.cabin'))).toHaveLength(30)
   expect(await heardAfter(touch('.plow'))).toEqual(['noise running'])
