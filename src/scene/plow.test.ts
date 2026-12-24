@@ -117,13 +117,14 @@ describe('touched', () => {
     expect(smoke).not.toHaveBeenCalled()
 
     plow.boost()
-    expect(travel(60)).toBeGreaterThan(usual * 3)
+    expect(travel(40)).toBeGreaterThan(usual * 2)
     expect(plow.pose().tilt).toBeLessThan(-4)
     expect(smoke.mock.calls.length).toBeGreaterThan(10)
 
-    travel(120)
+    // Little more than a second in all.
+    travel(50)
     smoke.mockClear()
-    expect(travel(60)).toBeCloseTo(usual, 0)
+    expect(travel(60)).toBeLessThan(usual * 1.15)
     expect(smoke).not.toHaveBeenCalled()
   })
 

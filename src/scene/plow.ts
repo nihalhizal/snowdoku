@@ -13,7 +13,7 @@ const TURN_WHEN_LEFT = 700
 const BLADE = 62
 const HALF_COVER = 51
 /** How long one touch keeps the plow fast, and how many times faster it gets. */
-const BOOST = 1600
+const BOOST = 700
 const BOOST_SPEED = 4.5
 const SMOKE_EVERY = 45
 
@@ -88,7 +88,7 @@ export function createPlow({ clock, snow, puff, smoke }: Options): Plow {
     throttle = lerp(
       throttle,
       boostLeft > 0 ? 1 : 0,
-      Math.min(1, ms * (boostLeft > 0 ? 0.012 : 0.004)),
+      Math.min(1, ms * (boostLeft > 0 ? 0.012 : 0.007)),
     )
     if (throttle < 0.01) throttle = 0
     const speed = SPEED * lerp(1, BOOST_SPEED, throttle)

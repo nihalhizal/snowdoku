@@ -90,9 +90,9 @@ test('the plow speeds up when touched, and leaves smoke behind', async ({ page }
 
   await page.locator('.plow').click({ force: true })
 
-  await expect(page.locator('circle[fill="#c9c6f7"][r]').nth(8)).toBeAttached()
-  // On its own it needs over two seconds for this.
-  await expect.poll(x, { timeout: 1800 }).toBeGreaterThan(before + 130)
+  await expect(page.locator('circle[fill="#c9c6f7"][r]').nth(4)).toBeAttached()
+  // On its own it needs almost two seconds for this.
+  await expect.poll(x, { timeout: 1500 }).toBeGreaterThan(before + 100)
 })
 
 test('nothing moves when the player prefers reduced motion', async ({ page }) => {
