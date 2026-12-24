@@ -74,7 +74,6 @@ function open(calm = false) {
     onSweep,
     onBoost: () => {},
     onTwinkle: () => {},
-    onPoke: () => {},
     onWoken: () => {},
   })
   scene.setCalm(calm)

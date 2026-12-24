@@ -36,9 +36,6 @@ export function connectScene(
     onTwinkle: () => {
       play('jingle')
     },
-    onPoke: () => {
-      play('ugh')
-    },
     onWoken: () => {
       store.getState().dispatch({ type: 'notify', notice: { kind: 'snowmanWoken' } })
     },

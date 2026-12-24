@@ -19,7 +19,6 @@ beforeEach(() => {
     onSweep: () => {},
     onBoost: () => {},
     onTwinkle,
-    onPoke: () => {},
     onWoken: () => {},
   })
   scene.lookAt(cellCenter(40))

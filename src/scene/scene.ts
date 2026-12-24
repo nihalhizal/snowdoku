@@ -28,8 +28,6 @@ interface Options {
   onBoost: () => void
   /** The player touched the cabin, and its lights blink. Not called when calm. */
   onTwinkle: () => void
-  /** The player touched the snowman. */
-  onPoke: () => void
   /** The player woke the snowman by touching him. */
   onWoken: () => void
 }
@@ -49,7 +47,7 @@ export interface Scene {
 /** Draws the scene into `host`. It listens to the game but never changes it, and does not start by itself. */
 export function createScene(
   host: HTMLElement,
-  { popDigit, onImpact, onSweep, onBoost, onTwinkle, onPoke, onWoken }: Options,
+  { popDigit, onImpact, onSweep, onBoost, onTwinkle, onWoken }: Options,
 ): Scene {
   const clock = createClock()
   const { ledge, ground } = createSnow()
@@ -85,7 +83,7 @@ export function createScene(
 
   const snowman = createSnowman(clock)
   const plow = createPlow({ clock, snow: ground, puff, smoke, onBoost })
-  const snowmanView = createSnowmanView(snowman, rewards, clock, { onPoke, onWoken })
+  const snowmanView = createSnowmanView(snowman, rewards, clock, { onWoken })
   const friendView = createFriendView(rewards, snowman.x + 118)
   const plowView = createPlowView(plow, clock)
 

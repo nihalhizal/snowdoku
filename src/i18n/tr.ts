@@ -125,7 +125,7 @@ export const tr = {
     calmScene: 'Sahneyi sakinleştir',
     calmSceneDetail: 'Kar ve karakterler hareketsiz durur.',
     sound: 'Ses',
-    soundDetail: 'Kartopu, kar aracı, kardan adam, ev ve biten kutular için kısa sesler.',
+    soundDetail: 'Kartopu, kar aracı, ev ve biten kutular için kısa sesler.',
     vibration: 'Titreşim',
     vibrationDetail: 'Kartopu çarpınca kısa bir dokunuş.',
     shortcuts: 'Klavye kısayolları her yerde',

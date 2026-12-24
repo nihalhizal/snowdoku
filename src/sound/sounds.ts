@@ -1,4 +1,4 @@
-export type Sound = 'impact' | 'sweep' | 'engine' | 'ugh' | 'jingle' | 'box' | 'solved'
+export type Sound = 'impact' | 'sweep' | 'engine' | 'jingle' | 'box' | 'solved'
 
 /** Schedules a sound from now on. Everything is generated, so there are no files to load. */
 export function playSound(context: BaseAudioContext, sound: Sound) {
@@ -13,9 +13,6 @@ export function playSound(context: BaseAudioContext, sound: Sound) {
       break
     case 'engine':
       engine(context, start)
-      break
-    case 'ugh':
-      ugh(context, start)
       break
     case 'jingle':
       jingle(context, start)
@@ -106,43 +103,6 @@ function engine(context: BaseAudioContext, start: number) {
   volume.gain.linearRampToValueAtTime(0, start + length)
   source.connect(filter).connect(volume).connect(context.destination)
   source.start(start)
-}
-
-/** A short, surprised "ugh" in a small voice: the pitch falls while the mouth closes. */
-function ugh(context: BaseAudioContext, start: number) {
-  const end = start + 0.3
-  const voice = context.createOscillator()
-  voice.type = 'sawtooth'
-  voice.frequency.setValueAtTime(270, start)
-  voice.frequency.linearRampToValueAtTime(310, start + 0.05)
-  voice.frequency.exponentialRampToValueAtTime(165, end)
-
-  const voiced = context.createGain()
-  voiced.gain.setValueAtTime(0, start)
-  voiced.gain.linearRampToValueAtTime(1, start + 0.03)
-  voiced.gain.linearRampToValueAtTime(0.75, start + 0.16)
-  voiced.gain.linearRampToValueAtTime(0, end)
-  voice.connect(voiced)
-
-  // The resonances of a mouth that goes from an open "u" towards a "g".
-  for (const [open, closed, sharpness, peak] of [
-    [820, 420, 4, 0.34],
-    [1450, 1050, 7, 0.2],
-    [3100, 2700, 9, 0.07],
-  ] as const) {
-    const mouth = context.createBiquadFilter()
-    mouth.type = 'bandpass'
-    mouth.Q.value = sharpness
-    mouth.frequency.setValueAtTime(open, start + 0.12)
-    mouth.frequency.exponentialRampToValueAtTime(closed, end)
-    const volume = context.createGain()
-    volume.gain.value = peak
-    voiced.connect(mouth).connect(volume).connect(context.destination)
-  }
-  voice.start(start)
-  voice.stop(end)
-  // A little breath makes it less like a machine.
-  noise(context, { start, length: 0.2, peak: 0.02, filter: 'bandpass', from: 1700, to: 1100 })
 }
 
 /** The first line of the chorus of "Jingle Bells" (1857): beat and pitch. */

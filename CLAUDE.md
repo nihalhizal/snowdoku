@@ -68,7 +68,7 @@ src/
   pen/      pure TS: reads handwritten digits
   ui/       Board, Cell, NumberPad, Hint, Settings
   i18n/     typed tr/en dictionary
-  sound/    seven generated sounds and their player
+  sound/    six generated sounds and their player
   settings/ settings store, defaults, persistence
   app/      composition root: connects game, scene and ui
 ```

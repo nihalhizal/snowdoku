@@ -35,7 +35,6 @@ beforeEach(() => {
     onSweep: () => {},
     onBoost: () => {},
     onTwinkle: () => {},
-    onPoke: () => {},
     onWoken: () => {},
   })
   begin(0)

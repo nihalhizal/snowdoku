@@ -41,12 +41,11 @@ export function createSnowmanView(
   snowman: Snowman,
   rewards: Rewards,
   clock: Clock,
-  { onPoke, onWoken }: { onPoke: () => void; onWoken: () => void },
+  { onWoken }: { onWoken: () => void },
 ) {
   const element = svgElement('g')
   const body = svgGroup(ARTWORK, 'snowman')
   body.addEventListener('pointerdown', () => {
-    onPoke()
     if (snowman.poke()) onWoken()
   })
 
