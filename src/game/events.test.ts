@@ -107,3 +107,12 @@ test('a hint reports where to look, but not its explanation', () => {
   expect(eventsBetween(start, pointed)).toMatchObject([{ type: 'hinted' }])
   expect(eventsBetween(pointed, play(pointed, { type: 'hint' }))).toEqual([])
 })
+
+test('starting over is a new game, so nothing of the old one has to be cleared up', () => {
+  const mistaken = play(start, { type: 'enter', digit: 5 })
+  const restarted = play(mistaken, { type: 'restart' })
+
+  expect(eventsBetween(mistaken, restarted)).toEqual([
+    { type: 'gameStarted', mistakes: new Map(), boxes: 0 },
+  ])
+})

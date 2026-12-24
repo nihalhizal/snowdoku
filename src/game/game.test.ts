@@ -247,7 +247,7 @@ describe('lives', () => {
     for (const action of [enter(4), erase, undo, { type: 'hint' }, { type: 'tick' }] as const) {
       expect(reduce(lost, action)).toBe(lost)
     }
-    expect(reduce(lost, { type: 'restart' })).toEqual(start)
+    expect(reduce(lost, { type: 'restart' })).toEqual({ ...start, notice: { kind: 'restarted' } })
   })
 })
 

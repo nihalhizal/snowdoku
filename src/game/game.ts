@@ -24,6 +24,7 @@ export type Notice =
       kind:
         | 'welcome'
         | 'newGame'
+        | 'restarted'
         | 'clueLocked'
         | 'clearBeforeNotes'
         | 'corrected'
@@ -128,7 +129,11 @@ export function reduce(game: GameState, action: Action): GameState {
     case 'tick':
       return isOver(game) ? game : { ...game, seconds: game.seconds + 1 }
     case 'restart':
-      return createGame(game.puzzle, { revealsWrong: game.revealsWrong })
+      // A new object, because that is how listeners notice that another game has started.
+      return createGame(
+        { ...game.puzzle },
+        { notice: { kind: 'restarted' }, revealsWrong: game.revealsWrong },
+      )
     default:
       return isOver(game) ? game : edit(game, action)
   }

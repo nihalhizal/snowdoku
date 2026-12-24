@@ -115,6 +115,7 @@ export const en: Messages = {
   notice: {
     welcome: 'Pick a cell and type a digit. If it is wrong, the snowman will show you.',
     newGame: 'The new puzzle is ready. Have fun!',
+    restarted: 'The same puzzle, from the start. Have fun!',
     clueLocked: 'This digit came with the puzzle and cannot be changed.',
     clearBeforeNotes: 'Clear the cell before you write notes.',
     corrected: 'That is the one. The plow is clearing the snow.',
