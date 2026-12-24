@@ -132,7 +132,9 @@ function lightString() {
     const onLeft = k < 7
     const u = onLeft ? k / 7 : k / 7 - 1
     const [a, b] = onLeft ? [left, ridgeTop] : [ridgeTop, right]
-    const x = n(lerp(a.x, b.x, u) + (onLeft ? 16 : -16))
+    // Hangs inside the edge of the roof, except for the bulb at the very top.
+    const inward = k === 7 ? 0 : onLeft ? 16 : -16
+    const x = n(lerp(a.x, b.x, u) + inward)
     const y = n(lerp(a.y, b.y, u) + 27 + Math.sin(u * Math.PI * 3) * 3)
     return `<circle cx="${x}" cy="${y}" r="9" fill="#ffb25e" opacity=".35"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffe9b0"/>`
   }).join('')
