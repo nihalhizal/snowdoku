@@ -32,7 +32,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 
 **Handwriting is compared with 25 known shapes, not sent anywhere.** The recognizer is about a hundred lines without a model or a library. It would rather ask again than guess, since a wrong guess costs a life.
 
-**No animation, i18n or audio library.** A tween, a typed dictionary and four generated sounds take a few small files.
+**No animation, i18n or audio library.** A tween, a typed dictionary and six generated sounds take a few small files.
 
 ## Measurements
 

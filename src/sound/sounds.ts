@@ -1,4 +1,4 @@
-export type Sound = 'impact' | 'sweep' | 'box' | 'solved'
+export type Sound = 'impact' | 'sweep' | 'engine' | 'giggle' | 'box' | 'solved'
 
 /** Schedules a sound from now on. Everything is generated, so there are no files to load. */
 export function playSound(context: BaseAudioContext, sound: Sound) {
@@ -10,6 +10,14 @@ export function playSound(context: BaseAudioContext, sound: Sound) {
     case 'sweep':
       // As long as the plow takes to clear a cell.
       noise(context, { start, length: 0.56, peak: 0.12, filter: 'bandpass', from: 900, to: 2200 })
+      break
+    case 'engine':
+      engine(context, start)
+      break
+    case 'giggle':
+      ;[620, 740, 880].forEach((frequency, index) => {
+        chirp(context, start + index * 0.1, frequency)
+      })
       break
     case 'box':
       bell(context, start, 784)
@@ -52,6 +60,44 @@ function noise(context: BaseAudioContext, options: Noise) {
 
   source.connect(filter).connect(volume).connect(context.destination)
   source.start(start)
+}
+
+/** A small motor that revs up and falls back, as long as one touch keeps the plow fast. */
+function engine(context: BaseAudioContext, start: number) {
+  const length = 0.95
+  const tone = context.createOscillator()
+  tone.type = 'sawtooth'
+  tone.frequency.setValueAtTime(70, start)
+  tone.frequency.exponentialRampToValueAtTime(190, start + 0.3)
+  tone.frequency.exponentialRampToValueAtTime(85, start + length)
+  // Takes the edge off, but leaves enough for the small speaker of a phone.
+  const filter = context.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 750
+
+  const volume = context.createGain()
+  volume.gain.setValueAtTime(0, start)
+  volume.gain.linearRampToValueAtTime(0.13, start + 0.08)
+  volume.gain.setValueAtTime(0.13, start + 0.5)
+  volume.gain.linearRampToValueAtTime(0, start + length)
+  tone.connect(filter).connect(volume).connect(context.destination)
+  tone.start(start)
+  tone.stop(start + length)
+}
+
+/** One "hi" of a giggle: a short tone that slides up. */
+function chirp(context: BaseAudioContext, start: number, frequency: number) {
+  const tone = context.createOscillator()
+  tone.type = 'triangle'
+  tone.frequency.setValueAtTime(frequency, start)
+  tone.frequency.exponentialRampToValueAtTime(frequency * 1.35, start + 0.08)
+  const volume = context.createGain()
+  volume.gain.setValueAtTime(0, start)
+  volume.gain.linearRampToValueAtTime(0.14, start + 0.015)
+  volume.gain.linearRampToValueAtTime(0, start + 0.09)
+  tone.connect(volume).connect(context.destination)
+  tone.start(start)
+  tone.stop(start + 0.09)
 }
 
 /** A soft bell: the note, and a quieter overtone that fades sooner. */

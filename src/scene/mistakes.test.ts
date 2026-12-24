@@ -68,7 +68,14 @@ function open(calm = false) {
   onImpact.mockClear()
   onSweep.mockClear()
   host = document.createElement('div')
-  scene = createScene(host, { popDigit, onImpact, onSweep, onWoken: () => {} })
+  scene = createScene(host, {
+    popDigit,
+    onImpact,
+    onSweep,
+    onBoost: () => {},
+    onPoke: () => {},
+    onWoken: () => {},
+  })
   scene.setCalm(calm)
   // These tests are about the scene, so the game must not end after three mistakes.
   game = { ...createGame(PUZZLE), lives: 1000 }

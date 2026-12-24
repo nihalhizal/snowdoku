@@ -8,6 +8,7 @@ let clock: Clock
 let plow: Plow
 const puff = vi.fn()
 const smoke = vi.fn()
+const onBoost = vi.fn()
 const makeSnow = () =>
   createSnowfield({
     from: 0,
@@ -25,10 +26,11 @@ const step = () => {
 
 beforeEach(() => {
   puff.mockClear()
+  onBoost.mockClear()
   smoke.mockClear()
   clock = createClock()
   snow = makeSnow()
-  plow = createPlow({ clock, snow, puff, smoke })
+  plow = createPlow({ clock, snow, puff, smoke, onBoost })
 })
 
 describe('idle plow', () => {
@@ -89,7 +91,7 @@ test('sent home at any moment, it continues from where it is', () => {
   }
   for (let frames = 1; frames < 130; frames += 4) {
     clock = createClock()
-    plow = createPlow({ clock, snow: makeSnow(), puff, smoke })
+    plow = createPlow({ clock, snow: makeSnow(), puff, smoke, onBoost })
     plow.enqueue(job)
     for (let frame = 0; frame < frames; frame++) step()
 
@@ -126,6 +128,17 @@ describe('touched', () => {
     smoke.mockClear()
     expect(travel(60)).toBeLessThan(usual * 1.15)
     expect(smoke).not.toHaveBeenCalled()
+  })
+
+  test('it reports speeding up once, however often it is touched meanwhile', () => {
+    plow.boost()
+    travel(5)
+    plow.boost()
+    expect(onBoost).toHaveBeenCalledTimes(1)
+
+    travel(150)
+    plow.boost()
+    expect(onBoost).toHaveBeenCalledTimes(2)
   })
 
   test('the smoke comes out behind it in both directions', () => {

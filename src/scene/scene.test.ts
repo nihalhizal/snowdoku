@@ -15,6 +15,8 @@ beforeEach(() => {
     popDigit: () => {},
     onImpact: () => {},
     onSweep: () => {},
+    onBoost: () => {},
+    onPoke: () => {},
     onWoken: () => {},
   })
   scene.lookAt(cellCenter(40))

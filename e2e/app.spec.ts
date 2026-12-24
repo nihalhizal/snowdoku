@@ -114,6 +114,14 @@ test('sound is off until the player turns it on', async ({ page }) => {
   await page.keyboard.press(digit)
   await expect(page.locator('.clash')).toHaveCount(1)
   expect((await started()).at(-1)).toBe('noise running')
+
+  const heardAfter = async (touch: string) => {
+    const before = (await started()).length
+    await page.locator(touch).click({ force: true })
+    return (await started()).slice(before)
+  }
+  expect(await heardAfter('.snowman')).toEqual(Array(3).fill('tone running'))
+  expect(await heardAfter('.plow')).toEqual(['tone running'])
 })
 
 test('high contrast modes still show the selection, pressed buttons and switches', async ({

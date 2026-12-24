@@ -63,9 +63,11 @@ interface Options {
   snow: Snowfield
   puff: Puff
   smoke: Smoke
+  /** Not called again while it is still fast. */
+  onBoost: () => void
 }
 
-export function createPlow({ clock, snow, puff, smoke }: Options): Plow {
+export function createPlow({ clock, snow, puff, smoke, onBoost }: Options): Plow {
   let state: State = { kind: 'driving' }
   let jobs: PlowJob[] = []
   let cancelWork = () => {}
@@ -241,6 +243,7 @@ export function createPlow({ clock, snow, puff, smoke }: Options): Plow {
         if (!state.turned) turn()
         state = { kind: 'driving' }
       }
+      if (boostLeft === 0) onBoost()
       boostLeft = Math.min(boostLeft + BOOST, 2 * BOOST)
     },
     advance(ms) {

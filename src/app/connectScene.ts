@@ -30,6 +30,12 @@ export function connectScene(
     onSweep: () => {
       play('sweep')
     },
+    onBoost: () => {
+      play('engine')
+    },
+    onPoke: () => {
+      play('giggle')
+    },
     onWoken: () => {
       store.getState().dispatch({ type: 'notify', notice: { kind: 'snowmanWoken' } })
     },
@@ -58,9 +64,10 @@ export function connectScene(
   }
   // Some phones do not count the start of a touch as permission for sound, only its end.
   for (const type of ['pointerdown', 'pointerup', 'keydown'] as const) {
-    window.addEventListener(type, onInput)
+    // Before the scene hears of it, so that the very first touch can already be heard.
+    window.addEventListener(type, onInput, { capture: true })
     stops.push(() => {
-      window.removeEventListener(type, onInput)
+      window.removeEventListener(type, onInput, { capture: true })
     })
   }
   stops.push(

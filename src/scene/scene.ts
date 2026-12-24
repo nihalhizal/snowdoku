@@ -24,6 +24,10 @@ interface Options {
   onImpact: () => void
   /** The plow starts to clear a cell. Not called when calm. */
   onSweep: () => void
+  /** The player touched the plow, and it speeds up. Not called when calm. */
+  onBoost: () => void
+  /** The player touched the snowman. */
+  onPoke: () => void
   /** The player woke the snowman by touching him. */
   onWoken: () => void
 }
@@ -43,7 +47,7 @@ export interface Scene {
 /** Draws the scene into `host`. It listens to the game but never changes it, and does not start by itself. */
 export function createScene(
   host: HTMLElement,
-  { popDigit, onImpact, onSweep, onWoken }: Options,
+  { popDigit, onImpact, onSweep, onBoost, onPoke, onWoken }: Options,
 ): Scene {
   const clock = createClock()
   const { ledge, ground } = createSnow()
@@ -78,8 +82,8 @@ export function createScene(
   const flying = svgElement('g')
 
   const snowman = createSnowman(clock)
-  const plow = createPlow({ clock, snow: ground, puff, smoke })
-  const snowmanView = createSnowmanView(snowman, rewards, clock, onWoken)
+  const plow = createPlow({ clock, snow: ground, puff, smoke, onBoost })
+  const snowmanView = createSnowmanView(snowman, rewards, clock, { onPoke, onWoken })
   const friendView = createFriendView(rewards, snowman.x + 118)
   const plowView = createPlowView(plow, clock)
 
