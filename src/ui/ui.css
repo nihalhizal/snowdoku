@@ -348,8 +348,10 @@
     width: min(420px, calc(100vw - 24px));
     max-height: calc(100dvh - 24px);
     margin: auto;
-    padding: 20px;
+    padding: 20px 20px 0;
     overflow-y: auto;
+    /* Keeps a focused switch out from under the close button. */
+    scroll-padding-bottom: 88px;
     overscroll-behavior: contain;
     border: 2px solid var(--color-board-line);
     border-radius: 20px;
@@ -367,9 +369,13 @@
     font-weight: 800;
   }
 
+  /* Always in sight, also when the settings are longer than the screen. The shadow hides what scrolls by. */
   .settings > .button {
+    position: sticky;
+    bottom: 20px;
     width: 100%;
-    margin-top: 12px;
+    margin: 12px 0 20px;
+    box-shadow: 0 4px 0 16px var(--color-board);
   }
 
   .card {
