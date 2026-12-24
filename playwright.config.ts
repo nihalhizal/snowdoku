@@ -9,7 +9,10 @@ export default defineConfig({
   forbidOnly: isCI,
   reporter: isCI ? 'github' : 'list',
   use: { locale: 'tr-TR', baseURL: `http://localhost:${String(PORT)}`, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  projects: [
+    { name: 'chromium', testIgnore: 'android.spec.ts', use: devices['Desktop Chrome'] },
+    { name: 'android', testMatch: 'android.spec.ts', use: devices['Pixel 7'] },
+  ],
   // Tests run against the production build.
   webServer: {
     command: `npm run build && npm run preview -- --port ${String(PORT)} --strictPort`,

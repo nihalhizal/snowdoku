@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:android": "playwright test --project=android",
     "measure": "node scripts/measure.ts"
   },
   "dependencies": {
