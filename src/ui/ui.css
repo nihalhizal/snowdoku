@@ -378,6 +378,13 @@
     box-shadow: 0 4px 0 16px var(--color-board);
   }
 
+  /* Phones have no keyboard. Tablets often do. */
+  @media (pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 500px) {
+    .setting[data-setting='shortcuts'] {
+      display: none;
+    }
+  }
+
   .card {
     width: min(380px, calc(100vw - 32px));
     margin: auto;

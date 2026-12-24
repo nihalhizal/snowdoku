@@ -76,7 +76,7 @@ function Switch({ name, label, detail }: SwitchProps) {
   const id = useId()
 
   return (
-    <div className="setting">
+    <div className="setting" data-setting={name}>
       <label htmlFor={id}>
         {label}
         <small id={`${id}-detail`}>{detail}</small>
