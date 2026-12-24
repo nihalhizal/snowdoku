@@ -7,6 +7,7 @@ import {
   completedBoxes,
   hiddenMistake,
   isClue,
+  isOver,
   isSolved,
   type Mistake,
   mistakesOf,
@@ -53,6 +54,8 @@ export interface GameState extends Snapshot {
   daily: string | null
   /** How long the player has been playing, in whole seconds. */
   seconds: number
+  /** Wrong entries the player can still make. The game is lost at zero. */
+  lives: number
   past: readonly Snapshot[]
   future: readonly Snapshot[]
   notice: Notice | null
@@ -72,8 +75,11 @@ export type Action =
   | { type: 'redo' }
   /** One more second of play. */
   | { type: 'tick' }
+  /** The same puzzle from the beginning. */
+  | { type: 'restart' }
 
 const HISTORY_LIMIT = 200
+export const LIVES = 3
 
 interface GameOptions {
   notice?: Notice
@@ -94,6 +100,7 @@ export function createGame(
     revealsWrong,
     daily,
     seconds: 0,
+    lives: LIVES,
     past: [],
     future: [],
     notice,
@@ -123,9 +130,11 @@ export function reduce(game: GameState, action: Action): GameState {
         notice: game.notice?.kind === 'wrong' ? null : game.notice,
       }
     case 'tick':
-      return isSolved(game) ? game : { ...game, seconds: game.seconds + 1 }
+      return isOver(game) ? game : { ...game, seconds: game.seconds + 1 }
+    case 'restart':
+      return createGame(game.puzzle, { revealsWrong: game.revealsWrong, daily: game.daily })
     default:
-      return isSolved(game) ? game : edit(game, action)
+      return isOver(game) ? game : edit(game, action)
   }
 }
 
@@ -188,9 +197,11 @@ function enter(game: GameState, digit: Digit): GameState {
 
   const values = replace(game.values, cell, digit)
   const notes = replace(game.notes, cell, 0)
-  if (!mistakesOf({ ...game, values }).has(cell)) {
-    for (const peer of at(PEERS, cell)) notes[peer] = at(notes, peer) & ~bitOf(digit)
+  // A wrong digit that is not shown as one keeps its life, because losing one would tell.
+  if (mistakesOf({ ...game, values }).has(cell)) {
+    return { ...record(game, { values, notes }), lives: game.lives - 1 }
   }
+  for (const peer of at(PEERS, cell)) notes[peer] = at(notes, peer) & ~bitOf(digit)
   return record(game, { values, notes })
 }
 

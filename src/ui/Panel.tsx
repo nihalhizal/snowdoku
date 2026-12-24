@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Difficulty } from '../engine/difficulty.ts'
-import { completedBoxes, isSolved } from '../game/selectors.ts'
+import { completedBoxes, isLost, isOver } from '../game/selectors.ts'
 import { Controls } from './Controls.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
 import { noticeText } from './noticeText.ts'
@@ -32,6 +32,7 @@ export function Panel() {
     <div className="panel">
       <div className="message">
         <Message hidden={asking !== null} />
+        {!asking && <Restart />}
         {asking && (
           <ConfirmNewGame
             onStart={() => {
@@ -52,7 +53,7 @@ export function Panel() {
             aria-pressed={choice === current}
             onClick={(event) => {
               const { game } = store.getState()
-              if (game.past.length === 0 || isSolved(game)) {
+              if (game.past.length === 0 || isOver(game)) {
                 start(choice)
               } else {
                 asker.current = event.currentTarget
@@ -75,14 +76,35 @@ export function Panel() {
 function Message({ hidden }: { hidden: boolean }) {
   const text = useMessages()
   const notice = useGame(({ game }) => game.notice)
+  const lost = useGame(({ game }) => isLost(game))
   const waiting = useDelayed(
     useGame((state) => state.preparing),
     200,
   )
-  const message = waiting ? text.preparing : noticeText(notice, text)
+  const message = waiting ? text.preparing : lost ? text.lost : noticeText(notice, text)
 
   // Stays mounted, because screen readers only announce changes inside a live region.
   return <p role="status">{hidden ? '' : message}</p>
+}
+
+/** The only way on after the last life, next to choosing a new game. */
+function Restart() {
+  const text = useMessages()
+  const lost = useGame(({ game }) => isLost(game))
+  const dispatch = useGame((state) => state.dispatch)
+  if (!lost) return null
+
+  return (
+    <button
+      type="button"
+      className="button button-primary restart"
+      onClick={() => {
+        dispatch({ type: 'restart' })
+      }}
+    >
+      {text.restart}
+    </button>
+  )
 }
 
 function ConfirmNewGame({ onStart, onCancel }: { onStart: () => void; onCancel: () => void }) {

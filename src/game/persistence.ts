@@ -1,7 +1,7 @@
 import { type Board, CELL_COUNT } from '../engine/board.ts'
 import type { Difficulty } from '../engine/difficulty.ts'
 import type { Puzzle } from '../engine/generator.ts'
-import type { GameState, Snapshot } from './game.ts'
+import { type GameState, LIVES, type Snapshot } from './game.ts'
 
 /** Increase this when the saved shape changes. Older saves are then ignored. */
 const VERSION = 1
@@ -29,6 +29,7 @@ export function parseGame(text: string | null): GameState | null {
     // Older saves do not have these fields.
     daily: saved.game.daily ?? null,
     seconds: saved.game.seconds ?? 0,
+    lives: saved.game.lives ?? LIVES,
     revealsWrong: true,
     notice: { kind: 'welcome' },
     hint: null,
@@ -52,9 +53,13 @@ export function saveGame(game: GameState): void {
   }
 }
 
-type SavedGame = Omit<GameState, 'notice' | 'hint' | 'revealsWrong' | 'daily' | 'seconds'> & {
+type SavedGame = Omit<
+  GameState,
+  'notice' | 'hint' | 'revealsWrong' | 'daily' | 'seconds' | 'lives'
+> & {
   daily?: string | null
   seconds?: number
+  lives?: number
 }
 
 function isGame(value: unknown): value is SavedGame {
@@ -70,6 +75,7 @@ function isGame(value: unknown): value is SavedGame {
     typeof value.noteMode === 'boolean' &&
     (value.daily === undefined || value.daily === null || typeof value.daily === 'string') &&
     (value.seconds === undefined || isIntegerIn(value.seconds, 0, Number.MAX_SAFE_INTEGER)) &&
+    (value.lives === undefined || isIntegerIn(value.lives, 0, Number.MAX_SAFE_INTEGER)) &&
     Array.isArray(value.past) &&
     value.past.every(keepsClues) &&
     Array.isArray(value.future) &&

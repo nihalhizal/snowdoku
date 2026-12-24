@@ -27,6 +27,11 @@ const isRight = (game: GameState, cell: number) => game.values[cell] === game.pu
 
 export const isSolved = (game: GameState) => game.values.every((_, cell) => isRight(game, cell))
 
+export const isLost = (game: GameState) => game.lives === 0
+
+/** Solved or lost. The board no longer changes. */
+export const isOver = (game: GameState) => isSolved(game) || isLost(game)
+
 const isComplete = (game: GameState, unit: Unit) =>
   unit.cells.every((cell) => isAccepted(game, cell))
 

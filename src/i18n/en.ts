@@ -54,6 +54,9 @@ export const en: Messages = {
     ].join(', '),
 
   time: 'Time',
+  lives: (lives) => (lives === 1 ? '1 life left' : `${String(lives)} lives left`),
+  lost: 'No lives left. Start over, or pick a new game.',
+  restart: 'Start over',
   controls: 'Digits and tools',
   digitKey: (digit, remaining) => `${String(digit)}, ${String(remaining)} left`,
   erase: 'Erase',

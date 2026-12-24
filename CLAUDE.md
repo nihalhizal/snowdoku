@@ -36,12 +36,13 @@ Use the Node version in `.nvmrc` (`nvm use`).
 - Snow gathers on the board's top edge, where the snowman lives. The plow, driven by a bird in a green beret, clears the snow at the bottom. Digits stay plain and readable. Characters enter cells only in response to an event.
 - **Snowman:** looks at the selected cell, breathes, blinks, dozes off after 25 s without input, and is happy when touched.
 - **Conflicting mistake:** the digit appears at once, snow covers the cell (digit still readable), and the snowman throws a snowball at the conflicting digit. Text says why and where.
-- **Wrong but not conflicting:** no snowball; the snowman shakes his head. Can be turned off in settings, because it gives a hint. When off, nothing else may reveal it either, including the remaining-digit counts.
+- **Wrong but not conflicting:** no snowball; the snowman shakes his head. Can be turned off in settings, because it gives a hint. When off, nothing else may reveal it either, including the lives and the remaining-digit counts.
 - **Correction:** the plow hops to the cell, clears it and returns. Several corrections queue up.
 - **Progress:** each finished box earns a part: scarf, three buttons, two mittens, hat, pompom. The ninth lights the cabin and brings a small friend.
 - **Hint:** never gives the answer. First the row, column or box to look at; on the second press, the cell and the reason.
 - **Time:** counted up in the sky above the board, only while the page is visible. It never runs out.
-- No lives, ads or required sign-up. Winter only for now, but keep the scene separable.
+- **Lives:** three per game. Entering a digit that is shown as a mistake costs one; undo does not bring it back. At zero the board locks, and the player starts over or picks a new game.
+- No ads or required sign-up. Winter only for now, but keep the scene separable.
 
 ## Stack
 

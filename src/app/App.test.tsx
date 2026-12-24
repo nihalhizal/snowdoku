@@ -328,3 +328,17 @@ test('the time runs while the page is visible', () => {
   hidden.mockRestore()
   expect(time()).toBe('1:05')
 })
+
+test('three mistakes end the game, and starting over clears the board', () => {
+  press('5')
+  expect(screen.getByText('2 hakkın kaldı')).toBeTruthy()
+  press('1')
+  press('3')
+  expect(message()).toBe('Hakların bitti. Baştan başla ya da yeni bir oyun seç.')
+  expect(button(/^4/).disabled).toBe(true)
+
+  click('Baştan başla')
+  expect(cell('1. satır 3. sütun, boş')).toBeTruthy()
+  expect(screen.getByText('3 hakkın kaldı')).toBeTruthy()
+  expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')
+})

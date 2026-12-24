@@ -12,7 +12,8 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend.
 - Notes, undo, full keyboard and screen reader support, Turkish and English, sound (off by default), installable, works offline.
 - The time you played, which stands still while the page is hidden.
-- No lives, ads or accounts.
+- Three lives. A digit that is shown as wrong costs one. Without lives, the puzzle starts over.
+- No ads or accounts.
 
 ## Why it is built this way
 
@@ -24,7 +25,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 
 **The clock is passed in.** Tests move time by hand, so "the mistake is corrected while the snowball is in the air" is an ordinary unit test without waiting.
 
-**Showing a wrong digit is a setting, because it is a hint.** When it is off, nothing else gives the digit away either: not the snowman, the remaining counts, the notes or the finished boxes. Only asking for a hint does, and it names just the box.
+**Showing a wrong digit is a setting, because it is a hint.** When it is off, nothing else gives the digit away either: not the snowman, the lives, the remaining counts, the notes or the finished boxes. Only asking for a hint does, and it names just the box.
 
 **Reduced motion keeps the information.** Nothing falls, flies or drives, but the snow, the outlines and the text still appear, in their final state.
 

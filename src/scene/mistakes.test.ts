@@ -70,7 +70,8 @@ function open(calm = false) {
   host = document.createElement('div')
   scene = createScene(host, { popDigit, onImpact, onSweep, onWoken: () => {} })
   scene.setCalm(calm)
-  game = createGame(PUZZLE)
+  // These tests are about the scene, so the game must not end after three mistakes.
+  game = { ...createGame(PUZZLE), lives: 1000 }
   for (const event of eventsBetween(null, game)) scene.handle(event)
 }
 

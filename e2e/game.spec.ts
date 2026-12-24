@@ -145,3 +145,20 @@ test('has no accessibility violations that axe can detect', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Vazgeç' })).toBeFocused()
   expect(await violations()).toEqual([])
 })
+
+test('after three mistakes the game is over, even after a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await openSavedGame(page)
+  const right = GAME.puzzle.solution[FIRST_EMPTY]
+  for (const digit of [1, 2, 3, 4].filter((item) => item !== right).slice(0, 3)) {
+    await page.keyboard.press(String(digit))
+  }
+  await expect(page.locator('.lives [data-lost="true"]')).toHaveCount(3)
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Baştan başla' }).click()
+  await expect(cell(page, FIRST_EMPTY)).toHaveText('')
+  await expect(page.locator('.lives [data-lost="true"]')).toHaveCount(0)
+  await expect(page.locator('.snow-cover')).toHaveCount(0)
+})

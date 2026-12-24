@@ -13,7 +13,8 @@ import { serializeGame } from '../src/game/persistence.ts'
 
 const PORT = 4174
 const SLOWDOWN = 4
-const game = createGame(generatePuzzle(2026, 'easy'))
+// Enough lives for every mistake below.
+const game = { ...createGame(generatePuzzle(2026, 'easy')), lives: 1000 }
 const empty = game.values.flatMap((value, cell) => (value === 0 ? [cell] : []))
 
 /** Every undo step in use, which makes each save as large as it gets. */

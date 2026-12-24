@@ -78,6 +78,9 @@ export const tr = {
     ].join(', '),
 
   time: 'Süre',
+  lives: (lives: number) => `${String(lives)} hakkın kaldı`,
+  lost: 'Hakların bitti. Baştan başla ya da yeni bir oyun seç.',
+  restart: 'Baştan başla',
   controls: 'Sayılar ve araçlar',
   digitKey: (digit: Digit, remaining: number) => `${String(digit)}, ${String(remaining)} kaldı`,
   erase: 'Sil',

@@ -51,3 +51,9 @@ test('keeps the time, and counts from zero for saves from before it', () => {
   expect(parseGame(tamper((saved) => delete saved.game.seconds))?.seconds).toBe(0)
   expect(parseGame(tamper((saved) => (saved.game.seconds = -1)))).toBeNull()
 })
+
+test('keeps the lives, and gives all of them to saves from before them', () => {
+  expect(parseGame(serializeGame({ ...game, lives: 0 }))?.lives).toBe(0)
+  expect(parseGame(tamper((saved) => delete saved.game.lives))?.lives).toBe(3)
+  expect(parseGame(tamper((saved) => (saved.game.lives = -1)))).toBeNull()
+})

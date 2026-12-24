@@ -217,6 +217,40 @@ describe('progress', () => {
   })
 })
 
+describe('lives', () => {
+  test('a wrong digit costs one, and undo does not bring it back', () => {
+    const wrong = play(start, enter(5))
+
+    expect(start.lives).toBe(3)
+    expect(wrong.lives).toBe(2)
+    expect(play(wrong, undo, redo).lives).toBe(2)
+    expect(play(wrong, enter(4), select(3), enter(6)).lives).toBe(2)
+  })
+
+  test('notes, clues and repeating the same digit cost nothing', () => {
+    expect(play(start, toggleNotes, enter(5)).lives).toBe(3)
+    expect(play(start, select(0), enter(1)).lives).toBe(3)
+    expect(play(start, enter(5), enter(5)).lives).toBe(2)
+  })
+
+  test('a wrong digit that is not shown as one costs nothing until it clashes', () => {
+    const hiding = createGame(PUZZLE, { revealsWrong: false })
+
+    expect(play(hiding, enter(1)).lives).toBe(3)
+    expect(play(hiding, enter(5)).lives).toBe(2)
+  })
+
+  test('without lives the board is locked, and only starting over helps', () => {
+    const lost = play({ ...start, seconds: 80, daily: '2026-12-24' }, enter(5), enter(1), enter(3))
+
+    expect(lost.lives).toBe(0)
+    for (const action of [enter(4), erase, undo, { type: 'hint' }, { type: 'tick' }] as const) {
+      expect(reduce(lost, action)).toBe(lost)
+    }
+    expect(reduce(lost, { type: 'restart' })).toEqual({ ...start, daily: '2026-12-24' })
+  })
+})
+
 describe('time', () => {
   const tick: Action = { type: 'tick' }
 
