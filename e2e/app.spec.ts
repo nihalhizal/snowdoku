@@ -110,9 +110,9 @@ test('sound is on from the first touch, and can be turned off', async ({ page })
     await expect(page.locator('.clash')).toHaveCount(1)
   }
 
-  // The very first touch. The browser may need a moment before it really plays.
-  expect(await heardAfter(touch('.snowman'))).toHaveLength(3)
-  expect(await heardAfter(touch('.plow'))).toEqual(['tone running'])
+  // Four breaths and a voice, from the very first touch. The browser may need a moment before it really plays.
+  expect(await heardAfter(touch('.snowman'))).toHaveLength(5)
+  expect(await heardAfter(touch('.plow'))).toEqual(['noise running'])
   expect(await heardAfter(clash)).toEqual(['noise running'])
   await page.keyboard.press('Backspace')
   // Otherwise the plow could be heard after the sound is off.
