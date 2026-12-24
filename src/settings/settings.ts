@@ -30,7 +30,7 @@ export function defaultSettings(languages: readonly string[]): Settings {
     language: known ?? 'en',
     revealsWrong: true,
     calmScene: false,
-    sound: false,
+    sound: true,
     vibration: true,
     shortcuts: true,
   }

@@ -76,7 +76,7 @@ test.describe('in English', () => {
   })
 })
 
-test('sound is off until the player turns it on', async ({ page }) => {
+test('sound is on from the first touch, and can be turned off', async ({ page }) => {
   await page.addInitScript(() => {
     const started: string[] = []
     Object.assign(window, { started })
@@ -98,30 +98,35 @@ test('sound is off until the player turns it on', async ({ page }) => {
     PEERS[GAME.selected]?.map((peer) => GAME.values[peer]).find((value) => value !== 0),
   )
 
-  await page.keyboard.press(digit)
-  await expect(page.locator('.clash')).toHaveCount(1)
-  expect(await started()).toEqual([])
+  const heardAfter = async (action: () => Promise<void>) => {
+    const before = (await started()).length
+    await action()
+    return (await started()).slice(before)
+  }
+  const touch = (selector: string) => () => page.locator(selector).click({ force: true })
+  const toggle = () => page.getByRole('switch', { name: 'Ses' }).click()
+  const clash = async () => {
+    await page.keyboard.press(digit)
+    await expect(page.locator('.clash')).toHaveCount(1)
+  }
+
+  // The very first touch. The browser may need a moment before it really plays.
+  expect(await heardAfter(touch('.snowman'))).toHaveLength(3)
+  expect(await heardAfter(touch('.plow'))).toEqual(['tone running'])
+  expect(await heardAfter(clash)).toEqual(['noise running'])
   await page.keyboard.press('Backspace')
-  // Otherwise the plow could be heard as soon as the sound is on.
+  // Otherwise the plow could be heard after the sound is off.
   await expect(page.locator('.snow-cover')).toHaveCount(0)
 
   await openSettings(page)
-  await page.getByRole('switch', { name: 'Ses' }).click()
-  // The sample is one bell: the note and its overtone.
-  expect(await started()).toHaveLength(2)
+  expect(await heardAfter(toggle)).toEqual([])
   await page.keyboard.press('Escape')
+  expect(await heardAfter(touch('.snowman'))).toEqual([])
+  expect(await heardAfter(clash)).toEqual([])
 
-  await page.keyboard.press(digit)
-  await expect(page.locator('.clash')).toHaveCount(1)
-  expect((await started()).at(-1)).toBe('noise running')
-
-  const heardAfter = async (touch: string) => {
-    const before = (await started()).length
-    await page.locator(touch).click({ force: true })
-    return (await started()).slice(before)
-  }
-  expect(await heardAfter('.snowman')).toEqual(Array(3).fill('tone running'))
-  expect(await heardAfter('.plow')).toEqual(['tone running'])
+  await openSettings(page)
+  // Turning it on plays one bell: the note and its overtone.
+  expect(await heardAfter(toggle)).toHaveLength(2)
 })
 
 test('high contrast modes still show the selection, pressed buttons and switches', async ({
@@ -163,6 +168,7 @@ test('the security policy of the live site blocks nothing the game needs', async
   })
   expect(await page.evaluate(() => document.fonts.check('16px "Nunito Variable"'))).toBe(true)
   await openSettings(page)
+  await page.getByRole('switch', { name: 'Ses' }).click()
   await page.getByRole('switch', { name: 'Ses' }).click()
   expect(errors).toEqual([])
 })

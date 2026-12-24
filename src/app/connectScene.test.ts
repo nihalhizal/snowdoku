@@ -34,7 +34,8 @@ const solve = () => {
   })
 }
 
-test('is silent by default, and does not even ask for sound', () => {
+test('is silent when sound is off, and does not even ask for it', () => {
+  settings.getState().change({ sound: false })
   window.dispatchEvent(new Event('pointerup'))
   solve()
   expect(player.unlock).not.toHaveBeenCalled()
@@ -42,17 +43,18 @@ test('is silent by default, and does not even ask for sound', () => {
 })
 
 test('rings once for each box, and plays the melody instead for the last one', () => {
-  settings.getState().change({ sound: true })
-  // Turning sound on plays a sample.
-  expect(sounds()).toEqual(['box'])
-  player.play.mockClear()
-
   solve()
   expect(sounds()).toEqual([...Array<string>(8).fill('box'), 'solved'])
 })
 
-test('does not ring when a box is undone', () => {
+test('turning sound on plays a sample', () => {
+  settings.getState().change({ sound: false })
+  expect(sounds()).toEqual([])
   settings.getState().change({ sound: true })
+  expect(sounds()).toEqual(['box'])
+})
+
+test('does not ring when a box is undone', () => {
   solve()
   player.play.mockClear()
   store.getState().dispatch({ type: 'undo' })

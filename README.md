@@ -11,7 +11,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **A daily puzzle without a server.** The date is the seed, so everybody gets the same one.
 - **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend. Then a card shows the time and offers the next game.
 - **Write with a pen.** With an Apple Pencil or another stylus, draw digits straight into the cells. Unclear writing never costs a life.
-- Notes, undo, full keyboard and screen reader support, Turkish and English, sound (off by default), installable, works offline.
+- Notes, undo, full keyboard and screen reader support, Turkish and English, sound (can be turned off), installable, works offline.
 - The time you played, which stands still while the page is hidden.
 - Three lives. A digit that is shown as wrong costs one. Without lives, the puzzle starts over.
 - No ads or accounts.

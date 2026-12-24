@@ -91,7 +91,7 @@ Before animation work, read the relevant skill: `apple-design`, `animate`, `chor
 - The loop stops while the tab is hidden. Settings include "calm the scene".
 - `prefers-reduced-motion`: no snowfall, throwing or driving. Snow cover, marks and text appear in their final state, with the same information.
 - Mistakes are never shown by color alone: use snow, outline, text and `aria-live` together.
-- Sound and vibration are optional. Sound is off by default.
+- Sound and vibration are optional. Sound is on by default, but browsers keep it silent until the first touch or key press.
 - At 360 px width, the board and number keys fit without scrolling.
 
 ## Skills

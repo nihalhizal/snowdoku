@@ -39,7 +39,8 @@ beforeEach(() => {
       resolve(puzzle)
       await Promise.resolve()
     })
-  settings = createSettingsStore(defaultSettings(['tr']))
+  // jsdom has no sound. The browser tests listen to it.
+  settings = createSettingsStore({ ...defaultSettings(['tr']), sound: false })
   render(<App store={createGameStore(createGame(PUZZLE), source)} settings={settings} />)
 })
 
