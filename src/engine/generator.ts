@@ -17,7 +17,7 @@ export interface Puzzle extends CarvedPuzzle {
  * Clue counts do not define difficulty. They only make it likely that a random
  * puzzle needs the techniques we are looking for.
  */
-const MIN_CLUES: Record<Difficulty, number> = { easy: 46, medium: 28, hard: 24 }
+const MIN_CLUES: Record<Difficulty, number> = { easy: 46, medium: 34, hard: 24 }
 
 const EMPTY: Board = Array.from({ length: CELL_COUNT }, () => 0 as const)
 

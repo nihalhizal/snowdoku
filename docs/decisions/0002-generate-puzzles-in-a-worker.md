@@ -33,3 +33,7 @@ We also tried removing a clue only while the puzzle stays solvable with the tech
 
 - Starting a game is asynchronous, so the UI needs a waiting state.
 - The engine stays synchronous and unaware of the worker, which keeps it easy to test.
+
+## Update, 24 December 2026
+
+Medium puzzles now keep 34 given digits instead of 28, because 28 was close to hard (24) and far from easy (46). Fewer of them need a medium technique, so they take more attempts: p50 40 ms, p95 175 ms, max 296 ms over 200 seeds in Node 26 on the same machine without a slowdown. The table above is older and shows the time with 28. This makes the worker more useful, not less.

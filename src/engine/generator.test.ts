@@ -129,11 +129,20 @@ describe('generatePuzzle', () => {
     30_000,
   )
 
+  test('medium starts with fewer given digits than easy and more than hard', () => {
+    const [easy = 0, medium = 0, hard = 0] = (['easy', 'medium', 'hard'] as const).map(
+      (difficulty) => clueCount(generatePuzzle(2026, difficulty).puzzle),
+    )
+
+    expect(easy - medium).toBeGreaterThanOrEqual(8)
+    expect(medium - hard).toBeGreaterThanOrEqual(8)
+  })
+
   // Daily puzzles and saved games depend on these. If this test fails, the change
   // would give players a different puzzle for the same seed.
   test.each<[Difficulty, string]>([
     ['easy', '.57.9.234....6.518.814...79526....878..2.1.56.7.5....22438.976576..25.41..5..7.23'],
-    ['medium', '...9.....9..85..2.......6....9..5.3.1.2....5...36..917.9..3.7.223.1.7....6.2.4...'],
+    ['medium', '3.69..8..9..85..2.......6....9..523.1.2....5.5.36..917.9.53.7.223.1.7....6.2.4...'],
     ['hard', '..7....5.3....1..66.94.8.....5...2..4.8..3.1.....92.6.........3......12.7..2.98..'],
   ])('seed 2026 always gives the same %s puzzle', (difficulty, expected) => {
     expect(formatBoard(generatePuzzle(2026, difficulty).puzzle)).toBe(expected)
