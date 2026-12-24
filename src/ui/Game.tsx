@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Board } from './Board.tsx'
+import { LostDialog } from './LostDialog.tsx'
 import { Panel } from './Panel.tsx'
 import { SolvedDialog } from './SolvedDialog.tsx'
 import { useKeyboard } from './useKeyboard.ts'
@@ -13,6 +14,7 @@ export function Game({ scene }: { scene: ReactNode }) {
       <Board scene={scene} />
       <Panel />
       <SolvedDialog />
+      <LostDialog />
     </main>
   )
 }

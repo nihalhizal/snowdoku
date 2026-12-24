@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { completedBoxes, isLost, isOver } from '../game/selectors.ts'
+import { completedBoxes, isOver } from '../game/selectors.ts'
 import { type Choice, choiceName, choiceOf, CHOICES } from './choices.ts'
 import { Controls } from './Controls.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
@@ -28,7 +28,6 @@ export function Panel() {
     <div className="panel">
       <div className="message">
         <Message hidden={asking !== null} />
-        {!asking && <Restart />}
         {asking && (
           <ConfirmNewGame
             onStart={() => {
@@ -72,35 +71,14 @@ export function Panel() {
 function Message({ hidden }: { hidden: boolean }) {
   const text = useMessages()
   const notice = useGame(({ game }) => game.notice)
-  const lost = useGame(({ game }) => isLost(game))
   const waiting = useDelayed(
     useGame((state) => state.preparing),
     200,
   )
-  const message = waiting ? text.preparing : lost ? text.lost : noticeText(notice, text)
+  const message = waiting ? text.preparing : noticeText(notice, text)
 
   // Stays mounted, because screen readers only announce changes inside a live region.
   return <p role="status">{hidden ? '' : message}</p>
-}
-
-/** The only way on after the last life, next to choosing a new game. */
-function Restart() {
-  const text = useMessages()
-  const lost = useGame(({ game }) => isLost(game))
-  const dispatch = useGame((state) => state.dispatch)
-  if (!lost) return null
-
-  return (
-    <button
-      type="button"
-      className="button button-primary restart"
-      onClick={() => {
-        dispatch({ type: 'restart' })
-      }}
-    >
-      {text.restart}
-    </button>
-  )
 }
 
 function ConfirmNewGame({ onStart, onCancel }: { onStart: () => void; onCancel: () => void }) {

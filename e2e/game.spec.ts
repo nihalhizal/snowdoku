@@ -154,6 +154,14 @@ test('after three mistakes the game is over, even after a reload', async ({ page
     await page.keyboard.press(String(digit))
   }
   await expect(page.locator('.lives [data-lost="true"]')).toHaveCount(3)
+  const dialog = page.getByRole('dialog', { name: 'Hakların bitti' })
+  await expect(dialog).toContainText(/Süren0:\d\d/)
+  for (let press = 0; press < 3; press++) await page.keyboard.press('Escape')
+  await expect(dialog).toBeVisible()
+  // Opacity would make axe compare colors in the middle of the animation.
+  await dialog.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  )
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
   await page.reload()

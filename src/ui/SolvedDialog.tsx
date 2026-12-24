@@ -1,9 +1,9 @@
 import { type CSSProperties, useEffect, useId, useRef } from 'react'
 import { isSolved } from '../game/selectors.ts'
-import { choiceName, choiceOf, CHOICES } from './choices.ts'
-import { formatTime } from './formatTime.ts'
+import { Card, NextGame, PlayedTime } from './Card.tsx'
+import { choiceOf } from './choices.ts'
 import { useGame, useGameStore } from './useGame.ts'
-import { useMessages, useSettings } from './useSettings.ts'
+import { useMessages } from './useSettings.ts'
 
 /** Leaves time to see the wave over the board, the cabin lights and the friend. */
 const OPENS_AFTER = 1500
@@ -15,8 +15,6 @@ export function SolvedDialog() {
   const store = useGameStore()
   const solved = useGame(({ game }) => isSolved(game))
   const choice = useGame(({ game }) => choiceOf(game))
-  const seconds = useGame(({ game }) => (isSolved(game) ? game.seconds : 0))
-  const calm = useSettings(({ settings }) => settings.calmScene)
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
 
@@ -35,13 +33,7 @@ export function SolvedDialog() {
   }, [store])
 
   return (
-    <dialog
-      ref={dialog}
-      className="solved"
-      aria-labelledby={title}
-      closedby="any"
-      data-calm={calm || undefined}
-    >
+    <Card ref={dialog} className="solved" aria-labelledby={title} closedby="any">
       {solved && (
         <>
           <div aria-hidden="true">
@@ -60,36 +52,24 @@ export function SolvedDialog() {
             </span>
           </h2>
           <p>{text.solved.puzzle[choice]}</p>
-          <p className="solved-time">
-            <small>{text.solved.time}</small>
-            {formatTime(seconds)}
-          </p>
-          <div className="solved-next" role="group" aria-label={text.newGame}>
-            <p aria-hidden="true">{text.newGame}</p>
-            {CHOICES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={item === choice ? 'button button-primary' : 'button'}
-                onClick={() => {
-                  dialog.current?.close()
-                  void store.getState().newGame(item)
-                }}
-              >
-                {choiceName(item, text)}
-              </button>
-            ))}
-          </div>
+          <PlayedTime />
+          <NextGame
+            highlighted
+            onChoose={(next) => {
+              dialog.current?.close()
+              void store.getState().newGame(next)
+            }}
+          />
           <button
             type="button"
-            className="button solved-close"
+            className="button card-close"
             onClick={() => dialog.current?.close()}
           >
             {text.solved.close}
           </button>
         </>
       )}
-    </dialog>
+    </Card>
   )
 }
 

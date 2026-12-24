@@ -335,10 +335,16 @@ test('three mistakes end the game, and starting over clears the board', () => {
   expect(screen.getByText('2 hakkın kaldı')).toBeTruthy()
   press('1')
   press('3')
-  expect(message()).toBe('Hakların bitti. Baştan başla ya da yeni bir oyun seç.')
-  expect(button(/^4/).disabled).toBe(true)
+  act(() => {
+    vi.advanceTimersByTime(1300)
+  })
+  const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Hakların bitti' })
+  expect(within(dialog).getByText('0:00')).toBeTruthy()
+  // It cannot be waved away.
+  expect(fireEvent(dialog, new Event('cancel', { cancelable: true }))).toBe(false)
 
   click('Baştan başla')
+  expect(dialog.open).toBe(false)
   expect(cell('1. satır 3. sütun, boş')).toBeTruthy()
   expect(screen.getByText('3 hakkın kaldı')).toBeTruthy()
   expect(message()).toBe('Yeni bulmaca hazır. İyi oyunlar!')

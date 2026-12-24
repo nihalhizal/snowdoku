@@ -79,7 +79,11 @@ export const tr = {
 
   time: 'Süre',
   lives: (lives: number) => `${String(lives)} hakkın kaldı`,
-  lost: 'Hakların bitti. Baştan başla ya da yeni bir oyun seç.',
+  lost: {
+    title: 'Hakların bitti',
+    detail: 'Bu sefer olmadı. Aynı bulmacayı baştan deneyebilirsin.',
+  },
+  yourTime: 'Süren',
   restart: 'Baştan başla',
   controls: 'Sayılar ve araçlar',
   digitKey: (digit: Digit, remaining: number) => `${String(digit)}, ${String(remaining)} kaldı`,
@@ -109,7 +113,6 @@ export const tr = {
       hard: 'Zor bulmacayı bitirdin.',
       daily: 'Günün bulmacasını bitirdin.',
     },
-    time: 'Süren',
     close: 'Tahtaya bak',
   },
 

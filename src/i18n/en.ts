@@ -55,7 +55,11 @@ export const en: Messages = {
 
   time: 'Time',
   lives: (lives) => (lives === 1 ? '1 life left' : `${String(lives)} lives left`),
-  lost: 'No lives left. Start over, or pick a new game.',
+  lost: {
+    title: 'No lives left',
+    detail: 'Not this time. You can try the same puzzle again.',
+  },
+  yourTime: 'Your time',
   restart: 'Start over',
   controls: 'Digits and tools',
   digitKey: (digit, remaining) => `${String(digit)}, ${String(remaining)} left`,
@@ -84,7 +88,6 @@ export const en: Messages = {
       hard: 'You finished the hard puzzle.',
       daily: 'You finished the puzzle of the day.',
     },
-    time: 'Your time',
     close: 'Look at the board',
   },
 
