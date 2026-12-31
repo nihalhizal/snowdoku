@@ -12,7 +12,7 @@ A calm sudoku in the browser, with a snowman who watches the board. Put a digit 
 - **Write with a pen.** With an Apple Pencil or another stylus, draw digits straight into the cells, or glide over the board to move around. Unclear writing never costs a life.
 - **Progress dresses the snowman.** Each finished box earns him something, and the last one brings a friend. Then a card shows your time and offers the next game.
 - **The scene answers.** Touch the snowman and he smiles, the plow and it speeds off in a cloud of smoke, the cabin and its lights blink to a Christmas tune.
-- **Calm by default.** The timer only counts up and stops while the page is hidden. Nothing is lost without asking first. No ads or accounts.
+- **Calm by default.** The timer only counts up. Leave the page and the game pauses, until you come back and continue. Nothing is lost without asking first. No ads or accounts.
 - Notes, undo, full keyboard and screen reader support, Turkish and English, sound (can be turned off), installable, works offline.
 
 ## Why it is built this way
@@ -45,11 +45,11 @@ Run `npm run build` and then `npm run measure` to repeat them. The script is [`s
 | Key press to next paint                           | p50 24 ms, p98 32 to 40 ms                        |
 | Key press to next paint, with a full undo history | p50 24 to 32 ms, p98 32 to 40 ms                  |
 | Cells rendered for one digit                      | 4 to 9 of 81                                      |
-| App JavaScript                                    | 294.0 kB, 95.5 kB gzipped                         |
+| App JavaScript                                    | 295.2 kB, 95.7 kB gzipped                         |
 | Puzzle worker                                     | 5.2 kB, 2.1 kB gzipped                            |
 | CSS                                               | 22.3 kB, 6.1 kB gzipped                           |
 
-**Conditions.** Two runs on 24 December 2026, with a range where they differ: production build, headless Chromium from Playwright 1.66.1, on an Apple M2 with the CPU slowed down 4x, at 390 x 844 with a pixel ratio of 3. A headless browser on a laptop is not a phone: its graphics work differs, so these numbers show that the main thread keeps up, not how a certain phone feels. The sizes are from 25 December, after small changes to the dialogs and the tablet layout. The times are from before those changes.
+**Conditions.** Two runs on 24 December 2026, with a range where they differ: production build, headless Chromium from Playwright 1.66.1, on an Apple M2 with the CPU slowed down 4x, at 390 x 844 with a pixel ratio of 3. A headless browser on a laptop is not a phone: its graphics work differs, so these numbers show that the main thread keeps up, not how a certain phone feels. The sizes are from 31 December, after small changes to the dialogs and the tablet layout. The times are from before those changes.
 
 **Frames.** Gaps between `requestAnimationFrame` calls. At 60 Hz, 16.7 ms means that no frame was missed. Main thread work is Chromium's `TaskDuration` divided by the number of frames.
 

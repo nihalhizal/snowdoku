@@ -45,7 +45,7 @@ Use the Node version in `.nvmrc` (`nvm use`).
 - **Solved:** once the wave over the board is done, a snow-capped card congratulates the player with the time and offers the next game.
 - **Pen:** writes digits (or notes) straight into the cells. A tap selects, and a line that leaves its cell moves the selection along. Unclear writing asks again instead of guessing, because a wrong guess would cost a life.
 - **Hint:** never gives the answer. First the row, column or box to look at; on the second press, the cell and the reason.
-- **Time:** counted up in the sky above the board, only while the page is visible. It never runs out.
+- **Time:** counted up in the sky above the board, only while the page is visible. It never runs out. Coming back to a game with moves, by tab or by reload, shows a card, and the time waits until it is closed. Without moves, a reload starts at zero.
 - **Lives:** three per game. Entering a digit that is shown as a mistake costs one; undo does not bring it back. At zero the board locks, and a card with the time lets the player start over or pick a new game. It cannot be dismissed.
 - No ads or required sign-up. Winter only for now, but keep the scene separable.
 
