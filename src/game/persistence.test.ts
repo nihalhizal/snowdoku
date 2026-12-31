@@ -51,6 +51,11 @@ test('keeps the time, and counts from zero for saves from before it', () => {
   expect(parseGame(tamper((saved) => (saved.game.seconds = -1)))).toBeNull()
 })
 
+test('starts the time again for a puzzle without moves', () => {
+  const untouched = { ...createGame(generatePuzzle(2026, 'easy')), seconds: 75 }
+  expect(parseGame(serializeGame(untouched))?.seconds).toBe(0)
+})
+
 test('keeps the lives, and gives all of them to saves from before them', () => {
   expect(parseGame(serializeGame({ ...game, lives: 0 }))?.lives).toBe(0)
   expect(parseGame(tamper((saved) => delete saved.game.lives))?.lives).toBe(3)

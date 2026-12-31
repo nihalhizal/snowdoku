@@ -24,10 +24,12 @@ export function parseGame(text: string | null): GameState | null {
     return null
   }
   if (!isRecord(saved) || saved.version !== VERSION || !isGame(saved.game)) return null
+  const moves = saved.game.past.length + saved.game.future.length
+  // Older saves have no seconds and lives.
   return {
     ...saved.game,
-    // Older saves do not have these fields.
-    seconds: saved.game.seconds ?? 0,
+    // Without a move there is nothing to go on with, so the time starts again.
+    seconds: moves > 0 ? (saved.game.seconds ?? 0) : 0,
     lives: saved.game.lives ?? LIVES,
     revealsWrong: true,
     notice: { kind: 'welcome' },
