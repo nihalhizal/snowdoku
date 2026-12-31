@@ -46,10 +46,36 @@ test('the game and its history survive a reload', async ({ page }) => {
   await page.keyboard.press(digit)
 
   await page.reload()
+  await page.getByRole('button', { name: 'Devam et' }).click()
 
   await expect(cell(page, FIRST_EMPTY)).toHaveText(digit)
   await page.getByRole('button', { name: 'Geri al' }).click()
   await expect(cell(page, FIRST_EMPTY)).toHaveText('')
+})
+
+test('after a reload the time waits until the player goes on', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await openSavedGame(page)
+  await page.keyboard.press(String(GAME.puzzle.solution[FIRST_EMPTY]))
+  const time = page.getByRole('timer')
+  await expect(time).toHaveText('0:03')
+
+  await page.reload()
+  const dialog = page.getByRole('dialog', { name: 'Oyun durakladı' })
+  await expect(dialog).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Devam et' })).toBeFocused()
+  // Opacity would make axe compare colors in the middle of the animation.
+  await dialog.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  )
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  const waiting = await time.textContent()
+  await page.waitForTimeout(1500)
+  await expect(time).toHaveText(waiting ?? '')
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(time).not.toHaveText(waiting ?? '')
 })
 
 test('a puzzle without moves starts its time again after a reload', async ({ page }) => {
@@ -60,6 +86,23 @@ test('a puzzle without moves starts its time again after a reload', async ({ pag
   await page.reload()
   await expect(time).toHaveText(/0:0[01]/)
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('leaving the tab pauses the game and gives the focus back', async ({ page }) => {
+  await openSavedGame(page)
+  await cell(page, FIRST_EMPTY).focus()
+  await page.keyboard.press(String(GAME.puzzle.solution[FIRST_EMPTY]))
+
+  // Playwright keeps every page visible, so the page is told that it is hidden.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Reflect.deleteProperty(document, 'hidden')
+  })
+
+  await page.getByRole('button', { name: 'Devam et' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(cell(page, FIRST_EMPTY)).toBeFocused()
 })
 
 test('a hard puzzle comes from the worker', async ({ page }) => {

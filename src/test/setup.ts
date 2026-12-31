@@ -12,6 +12,7 @@ HTMLDialogElement.prototype.showModal = function () {
 }
 HTMLDialogElement.prototype.close = function () {
   this.open = false
+  this.dispatchEvent(new Event('close'))
 }
 HTMLCanvasElement.prototype.getContext = () => null
 window.matchMedia = (query) =>

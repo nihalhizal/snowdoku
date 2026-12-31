@@ -77,6 +77,11 @@ export const en: Messages = {
     restart: 'Start this puzzle over',
     cancel: 'Keep playing',
   },
+  paused: {
+    title: 'Game paused',
+    detail: 'The time stood still while you were away. Pick up where you left off.',
+    resume: 'Continue',
+  },
   preparing: 'Preparing a new puzzle…',
 
   progress: (empty, boxes) => `${String(empty)} empty, ${String(boxes)}/9 boxes done`,

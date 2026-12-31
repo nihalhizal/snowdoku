@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { generatePuzzle, type Puzzle } from '../engine/generator.ts'
-import { createGame } from './game.ts'
+import { createGame, reduce } from './game.ts'
 import { createGameStore } from './store.ts'
 
 /** A source whose puzzles arrive only when the test says so. */
@@ -63,4 +63,32 @@ test('a new game keeps the setting about wrong digits', async () => {
   await started
 
   expect(store.getState().game).toMatchObject({ puzzle: second, revealsWrong: false })
+})
+
+test('only a game in progress can be paused, and a new game is not', async () => {
+  const source = manualSource()
+  const store = createGameStore(createGame(first), source)
+  const { dispatch, pause, resume, newGame } = store.getState()
+
+  pause()
+  expect(store.getState().paused).toBe(false)
+
+  dispatch({ type: 'enter', digit: 1 })
+  pause()
+  expect(store.getState().paused).toBe(true)
+  resume()
+  expect(store.getState().paused).toBe(false)
+
+  const started = newGame('easy')
+  pause()
+  await source.deliver(0, second)
+  await started
+  expect(store.getState().paused).toBe(false)
+})
+
+test('a game that was left starts paused, unless it is over', () => {
+  const played = reduce(createGame(first), { type: 'enter', digit: 1 })
+
+  expect(createGameStore(played, manualSource()).getState().paused).toBe(true)
+  expect(createGameStore({ ...played, lives: 0 }, manualSource()).getState().paused).toBe(false)
 })

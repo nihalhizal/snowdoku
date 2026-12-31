@@ -321,6 +321,39 @@ test('the time runs while the page is visible', () => {
   expect(time()).toBe('1:05')
 })
 
+test('leaving the page pauses a game with moves until the player goes on', () => {
+  const time = () => screen.getByRole('timer', { name: 'Süre' }).textContent
+  const wait = (ms: number) => {
+    act(() => {
+      vi.advanceTimersByTime(ms)
+    })
+  }
+  const leaveAndReturn = () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    fireEvent(document, new Event('visibilitychange'))
+    wait(5000)
+    hidden.mockRestore()
+    fireEvent(document, new Event('visibilitychange'))
+  }
+  wait(3000)
+  leaveAndReturn()
+  expect(screen.queryByRole('dialog')).toBeNull()
+
+  press('4')
+  leaveAndReturn()
+  const dialog = screen.getByRole('dialog', { name: 'Oyun durakladı' })
+  expect(within(dialog).getByText('0:03')).toBeTruthy()
+  wait(5000)
+  press('6')
+  expect(time()).toBe('0:03')
+  expect(cell('1. satır 3. sütun, 4')).toBeTruthy()
+
+  click('Devam et')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  wait(2000)
+  expect(time()).toBe('0:05')
+})
+
 test('three mistakes end the game, and starting over clears the board', () => {
   press('5')
   expect(screen.getByText('2 hakkın kaldı')).toBeTruthy()

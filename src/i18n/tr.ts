@@ -101,6 +101,11 @@ export const tr = {
     restart: 'Aynı bulmacaya baştan başla',
     cancel: 'Oyuna devam et',
   },
+  paused: {
+    title: 'Oyun durakladı',
+    detail: 'Sen yokken süre işlemedi. Kaldığın yerden devam edebilirsin.',
+    resume: 'Devam et',
+  },
   preparing: 'Yeni bulmaca hazırlanıyor…',
 
   progress: (empty: number, boxes: number) =>
